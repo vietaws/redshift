@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Redshift cross-account datashare handshake, step by step</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+    <marker id="arr-fde047" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fde047"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Cross-account handshake</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">etl-wh (account A) → ds-wh (account B)</text>
+  <text x="40" y="100" class="t h" font-size="22">Account A  (producer side)</text>
+  <text x="820" y="100" class="t h" font-size="22">Account B  (consumer side)</text>
+  <g filter="url(#rough)"><rect x="40" y="116" width="740" height="122" rx="10" class="box" /></g>
+  <text x="58" y="142" class="t h accent" font-size="22">① etl-wh, SQL: create and fill</text>
+  <text x="58" y="174" class="m" font-size="15">CREATE DATASHARE sales_share;</text>
+  <text x="58" y="196" class="m" font-size="15">ALTER DATASHARE sales_share ADD SCHEMA sales;</text>
+  <text x="58" y="218" class="m" font-size="15">ALTER DATASHARE sales_share ADD ALL TABLES IN SCHEMA sales;</text>
+  <g filter="url(#rough)"><rect x="40" y="252" width="740" height="78" rx="10" class="box" /></g>
+  <text x="58" y="278" class="t h accent" font-size="22">② etl-wh, SQL: add the consumer → Pending authorization</text>
+  <text x="58" y="310" class="m" font-size="15">GRANT USAGE ON DATASHARE sales_share TO ACCOUNT '222222222222';</text>
+  <g filter="url(#rough)"><rect x="40" y="344" width="740" height="122" rx="10" class="box" /></g>
+  <text x="58" y="370" class="t h accent" font-size="22">③ A's account admin: authorize → Authorized</text>
+  <text x="58" y="402" class="m" font-size="15">aws redshift authorize-data-share \</text>
+  <text x="58" y="424" class="m" font-size="15">  --data-share-arn &lt;sales_share ARN&gt; \</text>
+  <text x="58" y="446" class="m" font-size="15">  --consumer-identifier 222222222222</text>
+  <g filter="url(#rough)"><rect x="820" y="116" width="740" height="122" rx="10" class="box" /></g>
+  <text x="838" y="142" class="t h accent" font-size="22">④ B's account admin: associate → Active</text>
+  <text x="838" y="174" class="m" font-size="15">aws redshift associate-data-share-consumer \</text>
+  <text x="838" y="196" class="m" font-size="15">  --data-share-arn &lt;sales_share ARN&gt; \</text>
+  <text x="838" y="218" class="m" font-size="15">  --consumer-arn &lt;ds-wh namespace ARN&gt;</text>
+  <g filter="url(#rough)"><rect x="820" y="252" width="740" height="122" rx="10" class="box" /></g>
+  <text x="838" y="278" class="t h accent" font-size="22">⑤ ds-wh, SQL: create a database from the share</text>
+  <text x="838" y="310" class="m" font-size="15">CREATE DATABASE retail_shared FROM DATASHARE sales_share</text>
+  <text x="838" y="332" class="m" font-size="15">  OF ACCOUNT '111111111111' NAMESPACE '&lt;etl-wh GUID&gt;';</text>
+  <text x="838" y="354" class="m" font-size="15">GRANT USAGE ON DATABASE retail_shared TO ROLE analyst;</text>
+  <g filter="url(#rough)"><rect x="820" y="388" width="740" height="100" rx="10" class="box" /></g>
+  <text x="838" y="414" class="t h accent" font-size="22">⑥ ds-wh, SQL: query</text>
+  <text x="838" y="446" class="m" font-size="15">SELECT COUNT(*) FROM retail_shared.sales.fact_orders;</text>
+  <text x="838" y="468" class="m" font-size="15">-- 3,500,000   live, read on ds-wh compute</text>
+  <path d="M 782 404 L 800 404 L 800 160 L 818 160" fill="none" stroke="#fde047" stroke-width="3" marker-end="url(#arr-fde047)"/>
+  <g filter="url(#rough)"><rect x="40" y="508" width="740" height="144" rx="10" class="hl" /></g>
+  <text x="58" y="534" class="t h accent" font-size="22">Same account (bi-wh): skip ③ and ④</text>
+  <text x="58" y="566" class="m" font-size="15">GRANT USAGE ON DATASHARE sales_share</text>
+  <text x="58" y="588" class="m" font-size="15">  TO NAMESPACE '&lt;bi-wh GUID&gt;';</text>
+  <text x="58" y="610" class="m" font-size="15">CREATE DATABASE retail_shared FROM DATASHARE</text>
+  <text x="58" y="632" class="m" font-size="15">  sales_share OF NAMESPACE '&lt;etl-wh GUID&gt;';</text>
+  <g filter="url(#rough)"><rect x="820" y="508" width="740" height="178" rx="10" class="box" /></g>
+  <text x="838" y="540" class="t h accent" font-size="23">Key points</text>
+  <text x="838" y="570" class="t" font-size="18"><tspan class="ok">✓</tspan> Two-way: A authorizes, B associates</text>
+  <text x="838" y="600" class="t" font-size="18"><tspan class="ok">✓</tspan> B can associate the whole account or chosen namespaces</text>
+  <text x="838" y="630" class="t" font-size="18"><tspan class="warn">!</tspan> A new association replaces the old one</text>
+  <text x="838" y="660" class="t" font-size="18"><tspan class="dim">•</tspan> Serverless: create ⑤ in a namespace with a workgroup</text>
+  <g filter="url(#rough)"><rect x="40" y="702" width="1520" height="148" rx="12" class="box" /></g>
+  <text x="58" y="734" class="t h accent" font-size="22">Datashare status on etl-wh</text>
+  <rect x="58" y="752" width="300" height="40" rx="6" fill="#fde047" fill-opacity="0.18" stroke="#fde047" stroke-width="2"/>
+  <text x="72" y="779" class="t" font-size="18"><tspan class="h" fill="#fde047">Pending authorization</tspan><tspan class="dim">  after ②</tspan></text>
+  <path d="M 366 772 L 420 772" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <rect x="428" y="752" width="300" height="40" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
+  <text x="442" y="779" class="t" font-size="18"><tspan class="h" fill="#38bdf8">Authorized</tspan><tspan class="dim">  after ③</tspan></text>
+  <path d="M 736 772 L 790 772" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <rect x="798" y="752" width="300" height="40" rx="6" fill="#4ade80" fill-opacity="0.18" stroke="#4ade80" stroke-width="2"/>
+  <text x="812" y="779" class="t" font-size="18"><tspan class="h" fill="#4ade80">Active</tspan><tspan class="dim">  after ④</tspan></text>
+  <text x="1160" y="768" class="t dim" font-size="16">ds-wh shows Action required</text>
+  <text x="1160" y="790" class="t dim" font-size="16">until ④, then Active</text>
+  <text x="58" y="836" class="t dim" font-size="15">IDs, ARNs and GUIDs are placeholders. Instead of --consumer-arn, B can use --associate-entire-account.</text>
+  <line x1="40" y1="868" x2="1560" y2="868" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="890" class="t dim" font-size="19">Amazon Redshift data sharing · 3/5 handshake · provisioned &amp; serverless</text>
+  <text x="1560" y="890" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

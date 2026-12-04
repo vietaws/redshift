@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift DISTSTYLE AUTO: monitor and control</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">DISTSTYLE AUTO · monitor and control</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">see what Redshift changed, and turn AUTO off or on</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="56" rx="10" class="box" /></g>
+  <text x="58" y="109" class="t" font-size="20">AUTO is the default when CREATE TABLE has no DISTSTYLE. If you set a style yourself, Redshift stops managing that table's distribution.</text>
+  <g filter="url(#rough)"><rect x="40" y="146" width="750" height="528" rx="10" class="box" /></g>
+  <text x="58" y="178" class="t h accent" font-size="23">How Redshift changes an AUTO table</text>
+  <g filter="url(#rough)"><rect x="58" y="198" width="714" height="69" rx="8" class="cell" /></g>
+  <text x="74" y="226" class="t h" font-size="20">1 · You create the table without DISTSTYLE</text>
+  <text x="74" y="252" class="m" font-size="12">CREATE TABLE customers (customer_id BIGINT PRIMARY KEY, ...);</text>
+  <g filter="url(#rough)"><rect x="58" y="279" width="714" height="76" rx="8" class="cell" /></g>
+  <text x="74" y="307" class="t h" font-size="20">2 · Redshift watches table size and queries</text>
+  <text x="74" y="339" class="t dim" font-size="16">goal: fewer bytes sent between nodes; small tables start as ALL</text>
+  <g filter="url(#rough)"><rect x="58" y="367" width="714" height="114" rx="8" class="cell" /></g>
+  <text x="74" y="395" class="t h" font-size="20">3 · A recommendation appears (added twice a day)</text>
+  <text x="74" y="421" class="m" font-size="12">SELECT type, table_id, ddl, auto_eligible FROM svv_alter_table_recommendations;</text>
+  <text x="74" y="440" class="m" font-size="12"> diststyle | 118090 | ALTER TABLE ... ALTER DISTSTYLE KEY DISTKEY customer_id | t</text>
+  <text x="74" y="465" class="t dim" font-size="16">auto_eligible = t: Redshift starts it itself, within an hour</text>
+  <g filter="url(#rough)"><rect x="58" y="493" width="714" height="133" rx="8" class="cell" /></g>
+  <text x="74" y="521" class="t h" font-size="20">4 · Redshift applies it in the background</text>
+  <text x="74" y="547" class="m" font-size="12">SELECT alter_table_type, status, alter_from FROM sys_auto_table_optimization;</text>
+  <text x="74" y="566" class="m" font-size="12"> distkey | Start    |</text>
+  <text x="74" y="585" class="m" font-size="12"> distkey | Complete | &lt;previous style&gt;</text>
+  <text x="74" y="610" class="t dim" font-size="16">the table stays usable; svl_auto_worker_action shows the same on provisioned</text>
+  <text x="58" y="658" class="t dim" font-size="15">table id, DDL and status rows are illustrative</text>
+  <g filter="url(#rough)"><rect x="810" y="146" width="750" height="528" rx="10" class="box" /></g>
+  <text x="828" y="178" class="t h accent" font-size="23">Turn AUTO off and on</text>
+  <text x="828" y="212" class="t h" font-size="20"><tspan class="bad">✗</tspan> Leave AUTO: set a style yourself</text>
+  <text x="848" y="240" class="m" font-size="14">ALTER TABLE customers ALTER DISTSTYLE EVEN;</text>
+  <text x="848" y="262" class="m" font-size="14">ALTER TABLE customers ALTER DISTSTYLE ALL;</text>
+  <text x="848" y="284" class="m" font-size="14">ALTER TABLE customers ALTER DISTSTYLE KEY DISTKEY customer_id;</text>
+  <text x="848" y="316" class="t dim" font-size="17">the table is no longer automatically managed</text>
+  <text x="828" y="362" class="t h" font-size="20"><tspan class="ok">✓</tspan> Return to AUTO</text>
+  <text x="848" y="390" class="m" font-size="14">ALTER TABLE customers ALTER DISTSTYLE AUTO;</text>
+  <text x="848" y="426" class="t dim" font-size="16">current style</text>
+  <text x="1140" y="426" class="t dim" font-size="16">after ALTER ... AUTO</text>
+  <text x="848" y="454" class="t" font-size="18">small table, ALL / EVEN / KEY</text>
+  <text x="1140" y="454" class="m ok" font-size="15">AUTO(ALL)</text>
+  <text x="848" y="480" class="t" font-size="18">large table, ALL</text>
+  <text x="1140" y="480" class="m ok" font-size="15">AUTO(EVEN)</text>
+  <text x="848" y="506" class="t" font-size="18">large table, EVEN</text>
+  <text x="1140" y="506" class="m ok" font-size="15">AUTO(EVEN)</text>
+  <text x="848" y="532" class="t" font-size="18">large table, KEY</text>
+  <text x="1140" y="532" class="m ok" font-size="15">AUTO(KEY), key kept</text>
+  <text x="828" y="582" class="t h" font-size="20"><tspan class="warn">!</tspan> One exception</text>
+  <text x="848" y="610" class="t" font-size="18">Redshift may change an explicit DISTKEY that has never</text>
+  <text x="848" y="634" class="t" font-size="18">been used in a JOIN, if it finds a better key.</text>
+  <text x="848" y="662" class="t dim" font-size="16">Changing to EVEN / ALL / KEY fails while VACUUM runs on it.</text>
+  <g filter="url(#rough)"><rect x="40" y="690" width="1000" height="264" rx="10" class="box" /></g>
+  <text x="58" y="722" class="t h accent" font-size="23">AUTO vs setting it yourself</text>
+  <text x="58" y="752" class="t dim" font-size="16"></text>
+  <text x="270" y="752" class="t dim" font-size="16">AUTO</text>
+  <text x="660" y="752" class="t dim" font-size="16">Set by hand (EVEN / KEY / ALL)</text>
+  <text x="58" y="782" class="t dim" font-size="16">who picks</text>
+  <text x="270" y="782" class="t" font-size="16">Redshift, from size and queries</text>
+  <text x="660" y="782" class="t" font-size="16">you</text>
+  <text x="58" y="812" class="t dim" font-size="16">as data grows</text>
+  <text x="270" y="812" class="t ok" font-size="16">changes the style when it helps</text>
+  <text x="660" y="812" class="t bad" font-size="16">stays the same forever</text>
+  <text x="58" y="842" class="t dim" font-size="16">timing</text>
+  <text x="270" y="842" class="t" font-size="16">within hours, after enough queries</text>
+  <text x="660" y="842" class="t" font-size="16">immediately</text>
+  <text x="58" y="872" class="t dim" font-size="16">you control the key</text>
+  <text x="270" y="872" class="t bad" font-size="16">no</text>
+  <text x="660" y="872" class="t ok" font-size="16">yes</text>
+  <text x="58" y="902" class="t dim" font-size="16">best for</text>
+  <text x="270" y="902" class="t" font-size="16">most tables, new or changing workloads</text>
+  <text x="660" y="902" class="t" font-size="16">join patterns you verified in EXPLAIN</text>
+  <g filter="url(#rough)"><rect x="1060" y="690" width="500" height="264" rx="10" class="box" /></g>
+  <text x="1078" y="722" class="t h accent" font-size="23">Scenarios</text>
+  <text x="1078" y="752" class="t" font-size="18"><tspan class="ok">✓</tspan> New schema, unknown queries: AUTO</text>
+  <text x="1078" y="782" class="t" font-size="18"><tspan class="ok">✓</tspan> Lookup tables: AUTO (they get ALL)</text>
+  <text x="1078" y="812" class="t" font-size="18"><tspan class="ok">✓</tspan> Fact + big dimension joined on one</text>
+  <text x="1098" y="842" class="t" font-size="18">column, checked in EXPLAIN: KEY on both</text>
+  <text x="1078" y="872" class="t" font-size="18"><tspan class="accent">→</tspan> Short-lived staging table: EVEN,</text>
+  <text x="1098" y="902" class="t" font-size="18">AUTO has no time to learn</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift distribution styles · 4/4 AUTO · monitor and control</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

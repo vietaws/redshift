@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift zone maps: the same filter on unsorted and sorted blocks</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Zone maps: why sort keys matter</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">each 1 MB block keeps the min and max of its values</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="54" rx="10" class="box" /></g>
+  <text x="58" y="109" class="t h accent" font-size="23">① Filter</text>
+  <text x="170" y="108" class="m" font-size="16">SELECT SUM(amount) FROM orders WHERE customer_id = 'C3';</text>
+  <g filter="url(#rough)"><rect x="40" y="146" width="750" height="520" rx="12" class="badp" /></g>
+  <text x="58" y="180" class="t h" font-size="25"><tspan class="bad">✗</tspan> No sort key: rows stay in load order</text>
+  <text x="58" y="206" class="m" font-size="14">ALTER TABLE orders ALTER SORTKEY NONE;</text>
+  <text x="58" y="254" class="t dim" font-size="16">block</text>
+  <text x="150" y="254" class="t dim" font-size="16">rows, in stored order</text>
+  <text x="510" y="254" class="t dim" font-size="16">customer_id min–max</text>
+  <g filter="url(#rough)"><rect x="54" y="268" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="68" y="298" class="t h" font-size="19">Block 1</text>
+  <text x="68" y="322" class="t dim" font-size="14">1 MB</text>
+  <rect x="150" y="290" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="190.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 book</text>
+  <rect x="238" y="290" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="278.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 cup</text>
+  <rect x="326" y="290" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="366.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 pen</text>
+  <rect x="414" y="290" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="454.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 toy</text>
+  <text x="510" y="308" class="m" font-size="17">C1–C4</text>
+  <g filter="url(#rough)"><rect x="640" y="283" width="120" height="38" rx="6" class="info" /></g>
+  <text x="700" y="309" class="t" font-size="18" text-anchor="middle">read</text>
+  <g filter="url(#rough)"><rect x="54" y="348" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="68" y="378" class="t h" font-size="19">Block 2</text>
+  <text x="68" y="402" class="t dim" font-size="14">1 MB</text>
+  <rect x="150" y="370" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="190.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 pen</text>
+  <rect x="238" y="370" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="278.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 toy</text>
+  <rect x="326" y="370" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="366.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 book</text>
+  <rect x="414" y="370" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="454.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 cup</text>
+  <text x="510" y="388" class="m" font-size="17">C1–C4</text>
+  <g filter="url(#rough)"><rect x="640" y="363" width="120" height="38" rx="6" class="info" /></g>
+  <text x="700" y="389" class="t" font-size="18" text-anchor="middle">read</text>
+  <g filter="url(#rough)"><rect x="54" y="428" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="68" y="458" class="t h" font-size="19">Block 3</text>
+  <text x="68" y="482" class="t dim" font-size="14">1 MB</text>
+  <rect x="150" y="450" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="190.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 book</text>
+  <rect x="238" y="450" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="278.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 cup</text>
+  <rect x="326" y="450" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="366.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 pen</text>
+  <rect x="414" y="450" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="454.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 toy</text>
+  <text x="510" y="468" class="m" font-size="17">C1–C4</text>
+  <g filter="url(#rough)"><rect x="640" y="443" width="120" height="38" rx="6" class="info" /></g>
+  <text x="700" y="469" class="t" font-size="18" text-anchor="middle">read</text>
+  <g filter="url(#rough)"><rect x="54" y="508" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="68" y="538" class="t h" font-size="19">Block 4</text>
+  <text x="68" y="562" class="t dim" font-size="14">1 MB</text>
+  <rect x="150" y="530" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="190.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 pen</text>
+  <rect x="238" y="530" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="278.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 toy</text>
+  <rect x="326" y="530" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="366.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 book</text>
+  <rect x="414" y="530" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="454.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 cup</text>
+  <text x="510" y="548" class="m" font-size="17">C1–C4</text>
+  <g filter="url(#rough)"><rect x="640" y="523" width="120" height="38" rx="6" class="info" /></g>
+  <text x="700" y="549" class="t" font-size="18" text-anchor="middle">read</text>
+  <text x="58" y="616" class="t h" font-size="21"><tspan class="bad">✗</tspan> 4 of 4 blocks read</text>
+  <text x="58" y="646" class="t dim" font-size="16">every block's range is C1–C4, so C3 could be in any of them</text>
+  <g filter="url(#rough)"><rect x="810" y="146" width="750" height="520" rx="12" class="goodp" /></g>
+  <text x="828" y="180" class="t h" font-size="25"><tspan class="ok">✓</tspan> Sorted on customer_id</text>
+  <text x="828" y="206" class="m" font-size="14">ALTER TABLE orders ALTER SORTKEY (customer_id);</text>
+  <text x="828" y="254" class="t dim" font-size="16">block</text>
+  <text x="920" y="254" class="t dim" font-size="16">rows, in stored order</text>
+  <text x="1280" y="254" class="t dim" font-size="16">customer_id min–max</text>
+  <g filter="url(#rough)"><rect x="824" y="268" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="838" y="298" class="t h" font-size="19">Block 1</text>
+  <text x="838" y="322" class="t dim" font-size="14">1 MB</text>
+  <rect x="920" y="290" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="960.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 book</text>
+  <rect x="1008" y="290" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1048.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 cup</text>
+  <rect x="1096" y="290" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1136.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 pen</text>
+  <rect x="1184" y="290" width="80" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1224.0" y="306" class="m" font-size="13" text-anchor="middle" fill="#2dd4bf">C1 toy</text>
+  <text x="1280" y="308" class="m" font-size="17">C1–C1</text>
+  <rect x="1410" y="283" width="120" height="38" rx="6" class="empty" />
+  <text x="1470" y="309" class="t dim" font-size="18" text-anchor="middle">skip</text>
+  <g filter="url(#rough)"><rect x="824" y="348" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="838" y="378" class="t h" font-size="19">Block 2</text>
+  <text x="838" y="402" class="t dim" font-size="14">1 MB</text>
+  <rect x="920" y="370" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="960.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 book</text>
+  <rect x="1008" y="370" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="1048.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 cup</text>
+  <rect x="1096" y="370" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="1136.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 pen</text>
+  <rect x="1184" y="370" width="80" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="1224.0" y="386" class="m" font-size="13" text-anchor="middle" fill="#fbbf24">C2 toy</text>
+  <text x="1280" y="388" class="m" font-size="17">C2–C2</text>
+  <rect x="1410" y="363" width="120" height="38" rx="6" class="empty" />
+  <text x="1470" y="389" class="t dim" font-size="18" text-anchor="middle">skip</text>
+  <g filter="url(#rough)"><rect x="824" y="428" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="838" y="458" class="t h" font-size="19">Block 3</text>
+  <text x="838" y="482" class="t dim" font-size="14">1 MB</text>
+  <rect x="920" y="450" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="960.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 book</text>
+  <rect x="1008" y="450" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="1048.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 cup</text>
+  <rect x="1096" y="450" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="1136.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 pen</text>
+  <rect x="1184" y="450" width="80" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="1224.0" y="466" class="m" font-size="13" text-anchor="middle" fill="#a78bfa">C3 toy</text>
+  <text x="1280" y="468" class="m" font-size="17">C3–C3</text>
+  <g filter="url(#rough)"><rect x="1410" y="443" width="120" height="38" rx="6" class="info" /></g>
+  <text x="1470" y="469" class="t" font-size="18" text-anchor="middle">read</text>
+  <g filter="url(#rough)"><rect x="824" y="508" width="722" height="68" rx="7" class="cell" /></g>
+  <text x="838" y="538" class="t h" font-size="19">Block 4</text>
+  <text x="838" y="562" class="t dim" font-size="14">1 MB</text>
+  <rect x="920" y="530" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="960.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 book</text>
+  <rect x="1008" y="530" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="1048.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 cup</text>
+  <rect x="1096" y="530" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="1136.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 pen</text>
+  <rect x="1184" y="530" width="80" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="1224.0" y="546" class="m" font-size="13" text-anchor="middle" fill="#f472b6">C4 toy</text>
+  <text x="1280" y="548" class="m" font-size="17">C4–C4</text>
+  <rect x="1410" y="523" width="120" height="38" rx="6" class="empty" />
+  <text x="1470" y="549" class="t dim" font-size="18" text-anchor="middle">skip</text>
+  <text x="828" y="616" class="t h" font-size="21"><tspan class="ok">✓</tspan> 1 of 4 blocks read, 3 skipped</text>
+  <text x="828" y="646" class="t dim" font-size="16">only block 3's range C3–C3 can hold C3</text>
+  <g filter="url(#rough)"><rect x="40" y="686" width="900" height="264" rx="10" class="box" /></g>
+  <text x="58" y="718" class="t h accent" font-size="23">Scale it up</text>
+  <text x="58" y="748" class="t dim" font-size="18">data</text>
+  <text x="460" y="748" class="t dim" font-size="18">filter</text>
+  <text x="720" y="748" class="t dim" font-size="18">blocks skipped</text>
+  <text x="58" y="778" class="t" font-size="18">16 rows, 4 blocks, sorted (this image)</text>
+  <text x="460" y="778" class="m" font-size="18">customer_id = 'C3'</text>
+  <text x="720" y="778" class="t ok" font-size="18">3 of 4</text>
+  <text x="58" y="814" class="t" font-size="18">5 years sorted by date (AWS example)</text>
+  <text x="460" y="814" class="t" font-size="18">one month</text>
+  <text x="720" y="814" class="t ok" font-size="18">up to 98%</text>
+  <text x="58" y="850" class="t" font-size="18">the same 5 years, not sorted</text>
+  <text x="460" y="850" class="t" font-size="18">one month</text>
+  <text x="720" y="850" class="t bad" font-size="18">few, possibly none</text>
+  <text x="58" y="936" class="t dim" font-size="15">AWS example from the Sort keys guide; 4 rows per block here is illustrative</text>
+  <g filter="url(#rough)"><rect x="960" y="686" width="600" height="264" rx="10" class="box" /></g>
+  <text x="978" y="718" class="t h accent" font-size="23">How it works</text>
+  <text x="978" y="748" class="t" font-size="19"><tspan class="dim">•</tspan> Each block stores the min and max of its values</text>
+  <text x="978" y="779" class="t" font-size="19"><tspan class="ok">✓</tspan> A filter skips blocks whose range can't match</text>
+  <text x="978" y="810" class="t" font-size="19"><tspan class="ok">✓</tspan> Sorting narrows the ranges: more blocks skipped</text>
+  <text x="978" y="841" class="t" font-size="19"><tspan class="warn">!</tspan> Helps range and equality filters on sort columns</text>
+  <text x="978" y="872" class="t" font-size="19"><tspan class="accent">→</tspan> Next: COMPOUND 2/5, INTERLEAVED 3/5, AUTO 4/5</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift sort keys · 1/5 zone maps · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

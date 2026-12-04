@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1200" height="1600" viewBox="0 0 1200 1600">
+  <title>Redshift data sharing limits cheat sheet</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="1600" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data sharing limits</text>
+  <text x="1160" y="52" class="t dim" font-size="22" text-anchor="end">checked 2026-12-04</text>
+  <g filter="url(#rough)"><rect x="40" y="84" width="1120" height="204" rx="10" class="box" /></g>
+  <text x="58" y="116" class="t h accent" font-size="23">① Who can share</text>
+  <text x="58" y="146" class="t" font-size="20"><tspan class="ok">✓</tspan> Provisioned RG or RA3, or Serverless, on either side</text>
+  <text x="58" y="184" class="t" font-size="20"><tspan class="warn">!</tspan> Across accounts: both sides encrypted (keys can differ)</text>
+  <text x="58" y="222" class="t" font-size="20"><tspan class="warn">!</tspan> Same account: both sides use the same encryption type</text>
+  <text x="58" y="260" class="t" font-size="20"><tspan class="dim">•</tspan> Serverless is always encrypted</text>
+  <g filter="url(#rough)"><rect x="40" y="308" width="1120" height="280" rx="10" class="box" /></g>
+  <text x="58" y="340" class="t h accent" font-size="23">② What goes in a datashare</text>
+  <text x="58" y="370" class="t" font-size="20"><tspan class="ok">✓</tspan> Schemas, tables, views (regular, late-binding, MV), SQL UDFs</text>
+  <text x="58" y="408" class="t" font-size="20"><tspan class="bad">✗</tspan> Python and Lambda UDFs</text>
+  <text x="58" y="446" class="t" font-size="20"><tspan class="bad">✗</tspan> Tables with an interleaved sort key, and views on them</text>
+  <text x="58" y="484" class="t" font-size="20"><tspan class="bad">✗</tspan> System tables and metadata views</text>
+  <text x="58" y="522" class="t" font-size="20"><tspan class="bad">✗</tspan> Stored procedures (the overview page says yes; considerations say no)</text>
+  <text x="58" y="560" class="t" font-size="20"><tspan class="bad">✗</tspan> Data lake tables with manifest files (Delta Lake, Hudi)</text>
+  <g filter="url(#rough)"><rect x="40" y="608" width="1120" height="242" rx="10" class="box" /></g>
+  <text x="58" y="640" class="t h accent" font-size="23">③ On the consumer</text>
+  <text x="58" y="670" class="t" font-size="20"><tspan class="bad">✗</tspan> No views or MVs inside a database created from a datashare</text>
+  <text x="58" y="708" class="t" font-size="20"><tspan class="ok">✓</tspan> Late-binding views over shared objects in a local database</text>
+  <text x="58" y="746" class="t" font-size="20"><tspan class="bad">✗</tspan> No RLS, CLS or masking policies on shared objects</text>
+  <text x="58" y="784" class="t" font-size="20"><tspan class="bad">✗</tspan> No resharing: copy into a local table, then share that</text>
+  <text x="58" y="822" class="t" font-size="20"><tspan class="warn">!</tspan> Query speed depends on the consumer's compute</text>
+  <g filter="url(#rough)"><rect x="40" y="870" width="1120" height="318" rx="10" class="box" /></g>
+  <text x="58" y="902" class="t h accent" font-size="23">④ Writes through a datashare (opt-in)</text>
+  <text x="58" y="932" class="t" font-size="20"><tspan class="dim">•</tspan> Producer grants INSERT, UPDATE or CREATE; cross-account: --allow-writes</text>
+  <text x="58" y="970" class="t" font-size="20"><tspan class="warn">!</tspan> Patch 186: provisioned 1.0.78881+, Serverless 1.0.78890+</text>
+  <text x="58" y="1008" class="t" font-size="20"><tspan class="warn">!</tspan> Producer database uses snapshot isolation</text>
+  <text x="58" y="1046" class="t" font-size="20"><tspan class="warn">!</tspan> Several writes: wrap in BEGIN … END; one database per transaction</text>
+  <text x="58" y="1084" class="t" font-size="20"><tspan class="bad">✗</tspan> Concurrency scaling, auto-copy and streaming can't write through it</text>
+  <text x="58" y="1122" class="t" font-size="20"><tspan class="warn">!</tspan> Provisioned → provisioned: consumer ≥ 2 nodes, ≤ 64 producer slices/node</text>
+  <text x="58" y="1160" class="t" font-size="20"><tspan class="warn">!</tspan> Serverless consumer → provisioned producer: some sizes unsupported</text>
+  <g filter="url(#rough)"><rect x="40" y="1208" width="1120" height="204" rx="10" class="box" /></g>
+  <text x="58" y="1240" class="t h accent" font-size="23">⑤ Quotas and behavior</text>
+  <text x="58" y="1270" class="t" font-size="20"><tspan class="ok">✓</tspan> No limit on datashares per warehouse</text>
+  <text x="58" y="1308" class="t" font-size="20"><tspan class="dim">•</tspan> Shared tables count toward the table quota (20,000 multi-node rg.large)</text>
+  <text x="58" y="1346" class="t" font-size="20"><tspan class="dim">•</tspan> Databases from datashares don't count toward the 60 / 100 limit</text>
+  <text x="58" y="1384" class="t" font-size="20"><tspan class="ok">✓</tspan> A consumer transaction reads one consistent state of the data</text>
+  <text x="40" y="1448" class="t dim" font-size="17">Database limit: 60 provisioned, 100 Serverless. Sources in the diagram source file.</text>
+  <line x1="40" y1="1568" x2="1160" y2="1568" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="1590" class="t dim" font-size="19">Amazon Redshift data sharing · 4/5 limits</text>
+  <text x="1160" y="1590" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      .t  { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      text { white-space: pre; }
+      .h  { font-weight: 700; }
+      .m  { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; stroke-dasharray: 2 0; }
+      .node { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2.5; }
+      .slice { fill: #2a2a33; stroke: #8a8a99; stroke-width: 2; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 2; stroke-dasharray: 7 6; }
+      .copy { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .viet { fill: #2dd4bf; } .nam { fill: #fbbf24; } .khoa { fill: #a78bfa; } .thu { fill: #f472b6; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9c9d6"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect width="1600" height="1000" fill="#16161c"/>
+
+  <!-- title -->
+  <text x="40" y="52" class="t h" font-size="42">DISTSTYLE ALL</text>
+  <text x="1560" y="52" class="t dim" font-size="24" text-anchor="end">a full copy of the table on every node (first slice only)</text>
+
+  <!-- 1. query -->
+  <g filter="url(#rough)"><rect x="40" y="78" width="1520" height="76" rx="10" class="box"/></g>
+  <text x="58" y="104" class="t h accent" font-size="24">① Sample query</text>
+  <text x="58" y="138" class="m" font-size="16">SELECT c.name, SUM(o.amount) AS total FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY total DESC;</text>
+
+  <!-- 3. sample data -->
+  <g filter="url(#rough)"><rect x="40" y="175" width="400" height="480" rx="12" class="sec"/></g>
+  <text x="60" y="207" class="t h accent" font-size="26">③ Sample data</text>
+
+  <text x="60" y="242" class="t h" font-size="23">customers</text>
+  <text x="420" y="242" class="t h viet" font-size="22" text-anchor="end">ALL</text>
+  <text x="70" y="268" class="t dim" font-size="19">customer_id     name</text>
+  <rect x="70" y="278" width="14" height="14" rx="3" class="viet"/><text x="94" y="291" class="m" font-size="17">C1</text><text x="190" y="292" class="t" font-size="22">Viet</text>
+  <rect x="70" y="302" width="14" height="14" rx="3" class="nam"/><text x="94" y="315" class="m" font-size="17">C2</text><text x="190" y="316" class="t" font-size="22">Nam</text>
+  <rect x="70" y="326" width="14" height="14" rx="3" class="khoa"/><text x="94" y="339" class="m" font-size="17">C3</text><text x="190" y="340" class="t" font-size="22">Khoa</text>
+  <rect x="70" y="350" width="14" height="14" rx="3" class="thu"/><text x="94" y="363" class="m" font-size="17">C4</text><text x="190" y="364" class="t" font-size="22">Thu</text>
+
+  <text x="60" y="410" class="t h" font-size="23">orders</text>
+  <text x="420" y="410" class="t h" font-size="22" fill="#fbbf24" text-anchor="end">EVEN</text>
+  <text x="70" y="436" class="t dim" font-size="19">order   customer   amount   → slice</text>
+  <g class="m" font-size="17">
+    <text x="70" y="461">101</text><rect x="140" y="449" width="12" height="12" rx="3" class="viet"/><text x="160" y="461">C1</text><text x="240" y="461">$120</text><text x="340" y="461">S0</text>
+    <text x="70" y="485">102</text><rect x="140" y="473" width="12" height="12" rx="3" class="nam"/><text x="160" y="485">C2</text><text x="240" y="485">$80</text><text x="340" y="485">S1</text>
+    <text x="70" y="509">103</text><rect x="140" y="497" width="12" height="12" rx="3" class="viet"/><text x="160" y="509">C1</text><text x="240" y="509">$45</text><text x="340" y="509">S2</text>
+    <text x="70" y="533">104</text><rect x="140" y="521" width="12" height="12" rx="3" class="khoa"/><text x="160" y="533">C3</text><text x="240" y="533">$200</text><text x="340" y="533">S3</text>
+    <text x="70" y="557">105</text><rect x="140" y="545" width="12" height="12" rx="3" class="thu"/><text x="160" y="557">C4</text><text x="240" y="557">$60</text><text x="340" y="557">S0</text>
+    <text x="70" y="581">106</text><rect x="140" y="569" width="12" height="12" rx="3" class="nam"/><text x="160" y="581">C2</text><text x="240" y="581">$150</text><text x="340" y="581">S1</text>
+    <text x="70" y="605">107</text><rect x="140" y="593" width="12" height="12" rx="3" class="khoa"/><text x="160" y="605">C3</text><text x="240" y="605">$90</text><text x="340" y="605">S2</text>
+    <text x="70" y="629">108</text><rect x="140" y="617" width="12" height="12" rx="3" class="viet"/><text x="160" y="629">C1</text><text x="240" y="629">$30</text><text x="340" y="629">S3</text>
+  </g>
+
+  <!-- copy arrow from customers table into cluster -->
+  <path d="M 300 330 C 380 330, 420 360, 482 368" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#arr)"/>
+  <text x="318" y="292" class="t viet" font-size="19">full copy</text>
+  <text x="318" y="314" class="t viet" font-size="17">→ S0 and S2</text>
+
+  <!-- 2. cluster -->
+  <g filter="url(#rough)"><rect x="460" y="175" width="800" height="480" rx="12" class="sec"/></g>
+  <text x="480" y="207" class="t h accent" font-size="24">② Cluster: 2 nodes × 2 slices</text>
+  <g filter="url(#rough)"><rect x="1080" y="186" width="160" height="34" rx="8" class="box"/></g>
+  <text x="1160" y="210" class="t" font-size="19" text-anchor="middle">Leader node</text>
+
+  <!-- Node 1 -->
+  <g filter="url(#rough)"><rect x="475" y="235" width="380" height="405" rx="12" class="node"/></g>
+  <text x="492" y="264" class="t h" font-size="24">Compute node 1</text>
+
+  <!-- S0 -->
+  <g filter="url(#rough)"><rect x="487" y="278" width="170" height="310" rx="8" class="slice"/></g>
+  <text x="500" y="302" class="t h" font-size="22">Slice 0</text>
+  <text x="500" y="328" class="t dim" font-size="18">customers</text>
+  <g filter="url(#rough)"><rect x="496" y="336" width="152" height="128" rx="6" class="copy"/></g>
+  <text x="506" y="358" class="t h viet" font-size="18">★ full copy</text>
+  <rect x="506" y="370" width="12" height="12" rx="3" class="viet"/><text x="526" y="382" class="t" font-size="20">C1 Viet</text>
+  <rect x="506" y="394" width="12" height="12" rx="3" class="nam"/><text x="526" y="406" class="t" font-size="20">C2 Nam</text>
+  <rect x="506" y="418" width="12" height="12" rx="3" class="khoa"/><text x="526" y="430" class="t" font-size="20">C3 Khoa</text>
+  <rect x="506" y="442" width="12" height="12" rx="3" class="thu"/><text x="526" y="454" class="t" font-size="20">C4 Thu</text>
+  <text x="500" y="492" class="t dim" font-size="18">orders</text>
+  <rect x="506" y="504" width="12" height="12" rx="3" class="viet"/><text x="526" y="516" class="m" font-size="16">101 C1 $120</text>
+  <rect x="506" y="528" width="12" height="12" rx="3" class="thu"/><text x="526" y="540" class="m" font-size="16">105 C4 $60</text>
+
+  <!-- S1 -->
+  <g filter="url(#rough)"><rect x="672" y="278" width="170" height="310" rx="8" class="slice"/></g>
+  <text x="685" y="302" class="t h" font-size="22">Slice 1</text>
+  <text x="685" y="328" class="t dim" font-size="18">customers</text>
+  <g filter="url(#rough)"><rect x="681" y="336" width="152" height="128" rx="6" class="empty"/></g>
+  <text x="694" y="370" class="t dim" font-size="18">no rows stored</text>
+  <text x="694" y="400" class="t dim" font-size="16">reads the copy</text>
+  <text x="694" y="422" class="t dim" font-size="16">on Slice 0</text>
+  <text x="694" y="444" class="t dim" font-size="16">(same node)</text>
+  <text x="685" y="492" class="t dim" font-size="18">orders</text>
+  <rect x="691" y="504" width="12" height="12" rx="3" class="nam"/><text x="711" y="516" class="m" font-size="16">102 C2 $80</text>
+  <rect x="691" y="528" width="12" height="12" rx="3" class="nam"/><text x="711" y="540" class="m" font-size="16">106 C2 $150</text>
+
+  <!-- Node 2 -->
+  <g filter="url(#rough)"><rect x="870" y="235" width="380" height="405" rx="12" class="node"/></g>
+  <text x="887" y="264" class="t h" font-size="24">Compute node 2</text>
+
+  <!-- S2 -->
+  <g filter="url(#rough)"><rect x="882" y="278" width="170" height="310" rx="8" class="slice"/></g>
+  <text x="895" y="302" class="t h" font-size="22">Slice 2</text>
+  <text x="895" y="328" class="t dim" font-size="18">customers</text>
+  <g filter="url(#rough)"><rect x="891" y="336" width="152" height="128" rx="6" class="copy"/></g>
+  <text x="901" y="358" class="t h viet" font-size="18">★ full copy</text>
+  <rect x="901" y="370" width="12" height="12" rx="3" class="viet"/><text x="921" y="382" class="t" font-size="20">C1 Viet</text>
+  <rect x="901" y="394" width="12" height="12" rx="3" class="nam"/><text x="921" y="406" class="t" font-size="20">C2 Nam</text>
+  <rect x="901" y="418" width="12" height="12" rx="3" class="khoa"/><text x="921" y="430" class="t" font-size="20">C3 Khoa</text>
+  <rect x="901" y="442" width="12" height="12" rx="3" class="thu"/><text x="921" y="454" class="t" font-size="20">C4 Thu</text>
+  <text x="895" y="492" class="t dim" font-size="18">orders</text>
+  <rect x="901" y="504" width="12" height="12" rx="3" class="viet"/><text x="921" y="516" class="m" font-size="16">103 C1 $45</text>
+  <rect x="901" y="528" width="12" height="12" rx="3" class="khoa"/><text x="921" y="540" class="m" font-size="16">107 C3 $90</text>
+
+  <!-- S3 -->
+  <g filter="url(#rough)"><rect x="1067" y="278" width="170" height="310" rx="8" class="slice"/></g>
+  <text x="1080" y="302" class="t h" font-size="22">Slice 3</text>
+  <text x="1080" y="328" class="t dim" font-size="18">customers</text>
+  <g filter="url(#rough)"><rect x="1076" y="336" width="152" height="128" rx="6" class="empty"/></g>
+  <text x="1089" y="370" class="t dim" font-size="18">no rows stored</text>
+  <text x="1089" y="400" class="t dim" font-size="16">reads the copy</text>
+  <text x="1089" y="422" class="t dim" font-size="16">on Slice 2</text>
+  <text x="1089" y="444" class="t dim" font-size="16">(same node)</text>
+  <text x="1080" y="492" class="t dim" font-size="18">orders</text>
+  <rect x="1086" y="504" width="12" height="12" rx="3" class="khoa"/><text x="1106" y="516" class="m" font-size="16">104 C3 $200</text>
+  <rect x="1086" y="528" width="12" height="12" rx="3" class="viet"/><text x="1106" y="540" class="m" font-size="16">108 C1 $30</text>
+
+  <text x="492" y="620" class="t dim" font-size="18">orders: 2 rows per slice (EVEN)</text>
+  <text x="887" y="620" class="t dim" font-size="17">customers: 4 rows × 2 nodes = 8 stored</text>
+
+  <!-- key points -->
+  <g filter="url(#rough)"><rect x="1280" y="175" width="280" height="480" rx="12" class="sec"/></g>
+  <text x="1300" y="207" class="t h accent" font-size="26">Key points</text>
+  <g class="t" font-size="18">
+    <text x="1300" y="248"><tspan class="ok">✓</tspan> Copy is stored on the</text>
+    <text x="1320" y="270">first slice of each node:</text>
+    <text x="1320" y="292">S0 and S2</text>
+    <text x="1320" y="314" class="dim">S1, S3 store none</text>
+    <text x="1300" y="354"><tspan class="ok">✓</tspan> Join is node-local:</text>
+    <text x="1320" y="378" class="m" font-size="15" fill="#4ade80">DS_DIST_ALL_NONE</text>
+    <text x="1320" y="400" class="dim">no network transfer</text>
+    <text x="1300" y="440"><tspan class="bad">✗</tspan> Storage × node count</text>
+    <text x="1300" y="478"><tspan class="bad">✗</tspan> Every COPY / INSERT /</text>
+    <text x="1320" y="500">UPDATE runs on</text>
+    <text x="1320" y="522">every node</text>
+    <text x="1300" y="562"><tspan class="accent">→</tspan> Use for slow-changing</text>
+    <text x="1320" y="584">dimensions that KEY</text>
+    <text x="1320" y="606">can't co-locate</text>
+  </g>
+
+  <!-- query trace (C) -->
+  <g filter="url(#rough)"><rect x="40" y="672" width="1520" height="282" rx="12" class="sec"/></g>
+  <text x="60" y="704" class="t h accent" font-size="26">Query run: each slice joins locally, then partial sums are combined</text>
+
+  <!-- trace columns -->
+  <g class="t" font-size="20">
+    <!-- S0 -->
+    <g filter="url(#rough)"><rect x="60" y="720" width="290" height="216" rx="8" class="slice"/></g>
+    <text x="76" y="748" class="h" font-size="22">Slice 0 <tspan class="dim" font-size="18">(node 1, own copy)</tspan></text>
+    <text x="76" y="778" class="m" font-size="16">101  <tspan class="viet">Viet</tspan>  $120</text>
+    <text x="76" y="804" class="m" font-size="16">105  <tspan class="thu">Thu</tspan>   $60</text>
+    <line x1="76" y1="822" x2="334" y2="822" stroke="#5a5a68" stroke-width="2"/>
+    <text x="76" y="850" class="dim" font-size="18">partial SUM</text>
+    <text x="76" y="878"><tspan class="viet">Viet 120</tspan>   <tspan class="thu">Thu 60</tspan></text>
+
+    <!-- S1 -->
+    <g filter="url(#rough)"><rect x="370" y="720" width="290" height="216" rx="8" class="slice"/></g>
+    <text x="386" y="748" class="h" font-size="22">Slice 1 <tspan class="dim" font-size="18">(node 1, S0 copy)</tspan></text>
+    <text x="386" y="778" class="m" font-size="16">102  <tspan class="nam">Nam</tspan>   $80</text>
+    <text x="386" y="804" class="m" font-size="16">106  <tspan class="nam">Nam</tspan>   $150</text>
+    <line x1="386" y1="822" x2="644" y2="822" stroke="#5a5a68" stroke-width="2"/>
+    <text x="386" y="850" class="dim" font-size="18">partial SUM</text>
+    <text x="386" y="878"><tspan class="nam">Nam 230</tspan></text>
+
+    <!-- S2 -->
+    <g filter="url(#rough)"><rect x="680" y="720" width="290" height="216" rx="8" class="slice"/></g>
+    <text x="696" y="748" class="h" font-size="22">Slice 2 <tspan class="dim" font-size="18">(node 2, own copy)</tspan></text>
+    <text x="696" y="778" class="m" font-size="16">103  <tspan class="viet">Viet</tspan>  $45</text>
+    <text x="696" y="804" class="m" font-size="16">107  <tspan class="khoa">Khoa</tspan>  $90</text>
+    <line x1="696" y1="822" x2="954" y2="822" stroke="#5a5a68" stroke-width="2"/>
+    <text x="696" y="850" class="dim" font-size="18">partial SUM</text>
+    <text x="696" y="878"><tspan class="viet">Viet 45</tspan>   <tspan class="khoa">Khoa 90</tspan></text>
+
+    <!-- S3 -->
+    <g filter="url(#rough)"><rect x="990" y="720" width="290" height="216" rx="8" class="slice"/></g>
+    <text x="1006" y="748" class="h" font-size="22">Slice 3 <tspan class="dim" font-size="18">(node 2, S2 copy)</tspan></text>
+    <text x="1006" y="778" class="m" font-size="16">104  <tspan class="khoa">Khoa</tspan>  $200</text>
+    <text x="1006" y="804" class="m" font-size="16">108  <tspan class="viet">Viet</tspan>  $30</text>
+    <line x1="1006" y1="822" x2="1264" y2="822" stroke="#5a5a68" stroke-width="2"/>
+    <text x="1006" y="850" class="dim" font-size="18">partial SUM</text>
+    <text x="1006" y="878"><tspan class="khoa">Khoa 200</tspan>   <tspan class="viet">Viet 30</tspan></text>
+  </g>
+
+  <!-- arrow to result -->
+  <path d="M 1284 828 L 1316 828" stroke="#c9c9d6" stroke-width="3" marker-end="url(#arrw)"/>
+
+  <!-- final result -->
+  <g filter="url(#rough)"><rect x="1322" y="720" width="222" height="216" rx="8" class="copy"/></g>
+  <text x="1338" y="748" class="t h" font-size="22">Result</text>
+  <text x="1338" y="770" class="t dim" font-size="16">sorted by total</text>
+  <g class="t" font-size="22">
+    <text x="1338" y="802" class="khoa">Khoa</text><text x="1470" y="802" class="m" font-size="18">290</text>
+    <text x="1338" y="832" class="nam">Nam</text><text x="1470" y="832" class="m" font-size="18">230</text>
+    <text x="1338" y="862" class="viet">Viet</text><text x="1470" y="862" class="m" font-size="18">195</text>
+    <text x="1338" y="892" class="thu">Thu</text><text x="1470" y="892" class="m" font-size="18">60</text>
+  </g>
+  <text x="1338" y="922" class="t dim" font-size="16">Viet = 120 + 45 + 30</text>
+
+  <!-- footer -->
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="20">Amazon Redshift distribution styles · 1/4 ALL · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

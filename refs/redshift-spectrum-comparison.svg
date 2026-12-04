@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data lake queries 2/4: RA3 + Spectrum vs RG vs Serverless</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data lake queries 2/4 · which engine scans S3</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">same SQL, three ways to run and bill it</text>
+  <g filter="url(#rough)"><rect x="40.0" y="78" width="493.3" height="132" rx="12" class="box" /></g>
+  <rect x="58.0" y="98" width="14" height="26" rx="3" fill="#fb923c"/>
+  <text x="82.0" y="120" class="t h" font-size="25">RA3 + Spectrum</text>
+  <text x="58.0" y="158" class="t" font-size="19">a separate fleet scans S3</text>
+  <text x="58.0" y="188" class="t bad" font-size="19">you pay per TB scanned</text>
+  <g filter="url(#rough)"><rect x="553.3" y="78" width="493.3" height="132" rx="12" class="box" /></g>
+  <rect x="571.3" y="98" width="14" height="26" rx="3" fill="#a78bfa"/>
+  <text x="595.3" y="120" class="t h" font-size="25">RG provisioned</text>
+  <text x="571.3" y="158" class="t" font-size="19">the cluster nodes scan S3</text>
+  <text x="571.3" y="188" class="t ok" font-size="19">covered by node-hours</text>
+  <g filter="url(#rough)"><rect x="1066.7" y="78" width="493.3" height="132" rx="12" class="box" /></g>
+  <rect x="1084.7" y="98" width="14" height="26" rx="3" fill="#2dd4bf"/>
+  <text x="1108.7" y="120" class="t h" font-size="25">Serverless</text>
+  <text x="1084.7" y="158" class="t" font-size="19">the workgroup RPUs scan S3</text>
+  <text x="1084.7" y="188" class="t ok" font-size="19">covered by RPU-hours</text>
+  <g filter="url(#rough)"><rect x="40" y="226" width="1520" height="420" rx="10" class="box" /></g>
+  <text x="58" y="258" class="t h accent" font-size="23">Side by side</text>
+  <text x="58" y="288" class="t dim" font-size="19"></text>
+  <text x="330" y="288" class="t dim" font-size="19">RA3 + Spectrum</text>
+  <text x="760" y="288" class="t dim" font-size="19">RG provisioned</text>
+  <text x="1170" y="288" class="t dim" font-size="19">Serverless</text>
+  <text x="58" y="318" class="t dim" font-size="19">Where the scan runs</text>
+  <text x="330" y="318" class="t" font-size="19">Spectrum fleet, outside the cluster</text>
+  <text x="760" y="318" class="t" font-size="19">on the cluster nodes</text>
+  <text x="1170" y="318" class="t" font-size="19">on the workgroup RPUs</text>
+  <text x="58" y="362" class="t dim" font-size="19">Lake scan price (SGP)</text>
+  <text x="330" y="362" class="t bad" font-size="19">USD 5.00 per TB, 10 MB min</text>
+  <text x="760" y="362" class="t ok" font-size="19">✓ none</text>
+  <text x="1170" y="362" class="t ok" font-size="19">✓ none</text>
+  <text x="58" y="406" class="t dim" font-size="19">Compute price (SGP)</text>
+  <text x="330" y="406" class="t" font-size="19">USD 0.652 / node-h (ra3.large)</text>
+  <text x="760" y="406" class="t" font-size="19">USD 0.4564 / node-h (rg.large)</text>
+  <text x="1170" y="406" class="t" font-size="19">USD 0.45 / RPU-h, per second</text>
+  <text x="58" y="450" class="t dim" font-size="19">Scan capacity</text>
+  <text x="330" y="450" class="t" font-size="19">scales out apart from the cluster</text>
+  <text x="760" y="450" class="t" font-size="19">fixed: add nodes or go larger</text>
+  <text x="1170" y="450" class="t" font-size="19">auto scaling up to MaxRPU</text>
+  <text x="58" y="494" class="t dim" font-size="19">Bucket in another Region</text>
+  <text x="330" y="494" class="t bad" font-size="19">✗ not supported</text>
+  <text x="760" y="494" class="t" font-size="19">works, plus transfer fees</text>
+  <text x="1170" y="494" class="t" font-size="19">works, plus transfer fees</text>
+  <text x="58" y="538" class="t dim" font-size="19">Cost guardrail</text>
+  <text x="330" y="538" class="t" font-size="19">usage limit: spectrum, TB scanned</text>
+  <text x="760" y="538" class="t" font-size="19">node count, pause / resume</text>
+  <text x="1170" y="538" class="t" font-size="19">Max RPU-hours, MaxRPU</text>
+  <text x="58" y="582" class="t dim" font-size="19">Data shared to you (lake)</text>
+  <text x="330" y="582" class="t" font-size="19">you pay Spectrum on the scan</text>
+  <text x="760" y="582" class="t" font-size="19">no separate charge</text>
+  <text x="1170" y="582" class="t" font-size="19">no separate charge</text>
+  <text x="58" y="632" class="t dim" font-size="15">Prices: AWS price list for ap-southeast-1, published 2026-11-25. Prices change.</text>
+  <g filter="url(#rough)"><rect x="40" y="662" width="1520" height="292" rx="10" class="box" /></g>
+  <text x="58" y="694" class="t h accent" font-size="23">Scenarios (guidance)</text>
+  <text x="58" y="724" class="t" font-size="19"><tspan class="accent">→</tspan> Big, spiky lake scans on an RA3 cluster already busy with local work: RA3 + Spectrum,</text>
+  <text x="78" y="755" class="t" font-size="19">because the fleet does the scanning outside the cluster.</text>
+  <text x="58" y="786" class="t" font-size="19"><tspan class="accent">→</tspan> Warehouse running 24×7 that also reads the lake every day: RG, no per-TB charge;</text>
+  <text x="78" y="817" class="t" font-size="19">add nodes if lake queries are too slow.</text>
+  <text x="58" y="848" class="t" font-size="19"><tspan class="accent">→</tspan> Intermittent, ad hoc or dev/test use: Serverless, you pay only while queries run.</text>
+  <text x="58" y="879" class="t" font-size="19"><tspan class="accent">→</tspan> Data in a bucket in another Region: RG or Serverless (RA3 + Spectrum needs the same Region).</text>
+  <text x="58" y="910" class="t" font-size="19"><tspan class="accent">→</tspan> Unsure: measure TB scanned per month on your workload, then price it on image 3/4.</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data lake queries · 2/4 comparison</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

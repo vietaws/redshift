@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift DISTSTYLE AUTO: how the style changes as a table grows</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">DISTSTYLE AUTO</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">the default: Redshift picks the style and changes it as tables grow</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="62" rx="10" class="box" /></g>
+  <text x="58" y="98" class="m" font-size="15">CREATE TABLE customers (customer_id BIGINT PRIMARY KEY, name VARCHAR(50), ...);   -- no DISTSTYLE = AUTO</text>
+  <text x="58" y="124" class="t dim" font-size="18">Redshift watches table size and queries, then changes the style in the background with minimal impact on queries.</text>
+  <g filter="url(#rough)"><rect x="40" y="150" width="1520" height="228" rx="12" class="box" /></g>
+  <text x="58" y="186" class="t h" font-size="24">① Day 1 · customers has 4 rows</text>
+  <text x="58" y="218" class="m" font-size="15">svv_table_info.diststyle = <tspan class="warn">AUTO(ALL)</tspan></text>
+  <text x="58" y="256" class="t" font-size="19">Small table, so Redshift starts with ALL.</text>
+  <text x="58" y="286" class="t" font-size="19">Each node keeps a copy: joins need no data movement.</text>
+  <text x="58" y="316" class="t dim" font-size="19">Copying a tiny table costs almost nothing.</text>
+  <g filter="url(#rough)"><rect x="600" y="168" width="300" height="196" rx="10" class="card" /></g>
+  <text x="612" y="193" class="t h" font-size="19">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="610.0" y="204" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="620.0" y="226" class="t h" font-size="17">Slice 0</text>
+  <text x="620.0" y="246" class="t dim" font-size="14">customers</text>
+  <rect x="620.0" y="254" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="636.0" y="270" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="656.0" y="254" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="672.0" y="270" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="620.0" y="282" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="636.0" y="298" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="656.0" y="282" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="672.0" y="298" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="620.0" y="336" class="t warn" font-size="15">★ full copy</text>
+  <g filter="url(#rough)"><rect x="755.0" y="204" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="765.0" y="226" class="t h" font-size="17">Slice 1</text>
+  <text x="765.0" y="252" class="t dim" font-size="15">no rows</text>
+  <text x="765.0" y="274" class="t dim" font-size="14">(reads Slice 0)</text>
+  <g filter="url(#rough)"><rect x="914" y="168" width="300" height="196" rx="10" class="card" /></g>
+  <text x="926" y="193" class="t h" font-size="19">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="924.0" y="204" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="934.0" y="226" class="t h" font-size="17">Slice 2</text>
+  <text x="934.0" y="246" class="t dim" font-size="14">customers</text>
+  <rect x="934.0" y="254" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="950.0" y="270" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="970.0" y="254" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="986.0" y="270" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="934.0" y="282" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="950.0" y="298" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="970.0" y="282" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="986.0" y="298" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="934.0" y="336" class="t warn" font-size="15">★ full copy</text>
+  <g filter="url(#rough)"><rect x="1069.0" y="204" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="1079.0" y="226" class="t h" font-size="17">Slice 3</text>
+  <text x="1079.0" y="252" class="t dim" font-size="15">no rows</text>
+  <text x="1079.0" y="274" class="t dim" font-size="14">(reads Slice 2)</text>
+  <text x="1240" y="200" class="t" font-size="18"><tspan class="ok">✓</tspan> joins: no data movement</text>
+  <text x="1240" y="230" class="t" font-size="18"><tspan class="bad">✗</tspan> 1 copy per node</text>
+  <text x="1240" y="260" class="t" font-size="18"><tspan class="dim">•</tspan> fine while small</text>
+  <path d="M 300 380 L 300 398" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="40" y="400" width="1520" height="228" rx="12" class="box" /></g>
+  <text x="58" y="436" class="t h" font-size="24">② Later · customers grows to 40 M rows</text>
+  <text x="58" y="468" class="m" font-size="15">svv_table_info.diststyle = <tspan class="ok">AUTO(KEY(customer_id))</tspan></text>
+  <text x="58" y="506" class="t" font-size="19">Redshift switches to KEY on the primary key</text>
+  <text x="58" y="536" class="t" font-size="19">(or on a column your queries join on).</text>
+  <text x="58" y="566" class="t dim" font-size="19">Each row is stored once, spread over all slices.</text>
+  <g filter="url(#rough)"><rect x="600" y="418" width="300" height="196" rx="10" class="card" /></g>
+  <text x="612" y="443" class="t h" font-size="19">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="610.0" y="454" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="620.0" y="476" class="t h" font-size="17">Slice 0</text>
+  <text x="620.0" y="496" class="t dim" font-size="14">customers</text>
+  <rect x="620.0" y="506" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="656.0" y="506" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="692.0" y="506" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="620.0" y="515" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="656.0" y="515" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="692.0" y="515" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="620.0" y="524" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="656.0" y="524" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="692.0" y="524" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <text x="620.0" y="553" class="t h ok" font-size="16">10 M rows</text>
+  <text x="620.0" y="588" class="m dim" font-size="12">C2 · C7 · C9 …</text>
+  <g filter="url(#rough)"><rect x="755.0" y="454" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="765.0" y="476" class="t h" font-size="17">Slice 1</text>
+  <text x="765.0" y="496" class="t dim" font-size="14">customers</text>
+  <rect x="765.0" y="506" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="801.0" y="506" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="837.0" y="506" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="765.0" y="515" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="801.0" y="515" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="837.0" y="515" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="765.0" y="524" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="801.0" y="524" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="837.0" y="524" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <text x="765.0" y="553" class="t h ok" font-size="16">10 M rows</text>
+  <text x="765.0" y="588" class="m dim" font-size="12">C4 · C5 …</text>
+  <g filter="url(#rough)"><rect x="914" y="418" width="300" height="196" rx="10" class="card" /></g>
+  <text x="926" y="443" class="t h" font-size="19">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="924.0" y="454" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="934.0" y="476" class="t h" font-size="17">Slice 2</text>
+  <text x="934.0" y="496" class="t dim" font-size="14">customers</text>
+  <rect x="934.0" y="506" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="970.0" y="506" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="1006.0" y="506" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="934.0" y="515" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="970.0" y="515" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="1006.0" y="515" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="934.0" y="524" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="970.0" y="524" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="1006.0" y="524" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <text x="934.0" y="553" class="t h ok" font-size="16">10 M rows</text>
+  <text x="934.0" y="588" class="m dim" font-size="12">C1 · C8 …</text>
+  <g filter="url(#rough)"><rect x="1069.0" y="454" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="1079.0" y="476" class="t h" font-size="17">Slice 3</text>
+  <text x="1079.0" y="496" class="t dim" font-size="14">customers</text>
+  <rect x="1079.0" y="506" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="1115.0" y="506" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="1151.0" y="506" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="1079.0" y="515" width="32" height="7" rx="2" fill="#fbbf24" fill-opacity="0.35"/>
+  <rect x="1115.0" y="515" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="1151.0" y="515" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="1079.0" y="524" width="32" height="7" rx="2" fill="#a78bfa" fill-opacity="0.35"/>
+  <rect x="1115.0" y="524" width="32" height="7" rx="2" fill="#f472b6" fill-opacity="0.35"/>
+  <rect x="1151.0" y="524" width="32" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <text x="1079.0" y="553" class="t h ok" font-size="16">10 M rows</text>
+  <text x="1079.0" y="588" class="m dim" font-size="12">C3 · C6 …</text>
+  <text x="1240" y="450" class="t" font-size="18"><tspan class="ok">✓</tspan> all slices share the work</text>
+  <text x="1240" y="480" class="t" font-size="18"><tspan class="ok">✓</tspan> joins on customer_id stay</text>
+  <text x="1260" y="510" class="t" font-size="18">local if orders is keyed</text>
+  <text x="1260" y="540" class="t" font-size="18">on it too</text>
+  <path d="M 300 630 L 300 648" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="40" y="650" width="1520" height="228" rx="12" class="box" /></g>
+  <text x="58" y="686" class="t h" font-size="24">③ Another table · click_events, 2 B rows</text>
+  <text x="58" y="718" class="m" font-size="15">svv_table_info.diststyle = <tspan class="ok">AUTO(EVEN)</tspan></text>
+  <text x="58" y="756" class="t" font-size="19">No primary key and no column worth keying on,</text>
+  <text x="58" y="786" class="t" font-size="19">so Redshift uses EVEN round-robin.</text>
+  <text x="58" y="816" class="t dim" font-size="19">It can still switch to KEY if queries show one.</text>
+  <g filter="url(#rough)"><rect x="600" y="668" width="300" height="196" rx="10" class="card" /></g>
+  <text x="612" y="693" class="t h" font-size="19">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="610.0" y="704" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="620.0" y="726" class="t h" font-size="17">Slice 0</text>
+  <text x="620.0" y="746" class="t dim" font-size="14">click_events</text>
+  <rect x="620.0" y="756" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="656.0" y="756" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="692.0" y="756" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="620.0" y="765" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="656.0" y="765" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="692.0" y="765" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="620.0" y="774" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="656.0" y="774" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="692.0" y="774" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <text x="620.0" y="803" class="t h ok" font-size="16">500 M rows</text>
+  <text x="620.0" y="838" class="t dim" font-size="14">round-robin</text>
+  <g filter="url(#rough)"><rect x="755.0" y="704" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="765.0" y="726" class="t h" font-size="17">Slice 1</text>
+  <text x="765.0" y="746" class="t dim" font-size="14">click_events</text>
+  <rect x="765.0" y="756" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="801.0" y="756" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="837.0" y="756" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="765.0" y="765" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="801.0" y="765" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="837.0" y="765" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="765.0" y="774" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="801.0" y="774" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="837.0" y="774" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <text x="765.0" y="803" class="t h ok" font-size="16">500 M rows</text>
+  <text x="765.0" y="838" class="t dim" font-size="14">round-robin</text>
+  <g filter="url(#rough)"><rect x="914" y="668" width="300" height="196" rx="10" class="card" /></g>
+  <text x="926" y="693" class="t h" font-size="19">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="924.0" y="704" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="934.0" y="726" class="t h" font-size="17">Slice 2</text>
+  <text x="934.0" y="746" class="t dim" font-size="14">click_events</text>
+  <rect x="934.0" y="756" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="970.0" y="756" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="1006.0" y="756" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="934.0" y="765" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="970.0" y="765" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="1006.0" y="765" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="934.0" y="774" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="970.0" y="774" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="1006.0" y="774" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <text x="934.0" y="803" class="t h ok" font-size="16">500 M rows</text>
+  <text x="934.0" y="838" class="t dim" font-size="14">round-robin</text>
+  <g filter="url(#rough)"><rect x="1069.0" y="704" width="135.0" height="150" rx="7" class="cell" /></g>
+  <text x="1079.0" y="726" class="t h" font-size="17">Slice 3</text>
+  <text x="1079.0" y="746" class="t dim" font-size="14">click_events</text>
+  <rect x="1079.0" y="756" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="1115.0" y="756" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="1151.0" y="756" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="1079.0" y="765" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <rect x="1115.0" y="765" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="1151.0" y="765" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="1079.0" y="774" width="32" height="7" rx="2" fill="#4ade80" fill-opacity="0.35"/>
+  <rect x="1115.0" y="774" width="32" height="7" rx="2" fill="#38bdf8" fill-opacity="0.35"/>
+  <rect x="1151.0" y="774" width="32" height="7" rx="2" fill="#fb923c" fill-opacity="0.35"/>
+  <text x="1079.0" y="803" class="t h ok" font-size="16">500 M rows</text>
+  <text x="1079.0" y="838" class="t dim" font-size="14">round-robin</text>
+  <text x="1240" y="700" class="t" font-size="18"><tspan class="ok">✓</tspan> balanced storage</text>
+  <text x="1240" y="730" class="t" font-size="18"><tspan class="accent">→</tspan> no good key found yet</text>
+  <text x="1240" y="760" class="t" font-size="18"><tspan class="bad">✗</tspan> joins move data</text>
+  <text x="316" y="394" class="t accent" font-size="15">table grows</text>
+  <text x="316" y="644" class="t accent" font-size="15">different table</text>
+  <g filter="url(#rough)"><rect x="40" y="902" width="1520" height="54" rx="10" class="box" /></g>
+  <text x="58" y="936" class="t" font-size="18">Check it:  <tspan class="m" font-size="15">svv_table_info.diststyle</tspan>  ·  <tspan class="m" font-size="15">svv_alter_table_recommendations</tspan>  ·  <tspan class="m" font-size="15">sys_auto_table_optimization</tspan> (provisioned + Serverless)  ·  <tspan class="m" font-size="15">svl_auto_worker_action</tspan> (provisioned)</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift distribution styles · 4/4 AUTO · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

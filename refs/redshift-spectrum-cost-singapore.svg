@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data lake queries 3/4: monthly cost in Singapore</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data lake queries 3/4 · cost in Singapore</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">ap-southeast-1, on-demand, 30-day month</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="78" rx="10" class="box" /></g>
+  <text x="58" y="104" class="t" font-size="20">Workload (illustrative): 5 TB of Parquet in S3, lake queries scan 20 TB per month.</text>
+  <text x="58" y="132" class="t" font-size="20">RA3 and RG: 2 nodes × 720 h.   Serverless: 8 RPU for 120 active hours (4 h a day).</text>
+  <g filter="url(#rough)"><rect x="40.0" y="160" width="493.3" height="380" rx="12" class="box" /></g>
+  <rect x="58.0" y="178" width="14" height="26" rx="3" fill="#fb923c"/>
+  <text x="82.0" y="200" class="t h" font-size="25">RA3 + Spectrum</text>
+  <text x="58.0" y="246" class="t dim" font-size="17">Compute</text>
+  <text x="58.0" y="272" class="m" font-size="15">2 × 0.652 × 720 h</text>
+  <text x="511.29999999999995" y="272" class="m" font-size="17" text-anchor="end">938.88</text>
+  <text x="58.0" y="306" class="t dim" font-size="17">Lake scan</text>
+  <text x="58.0" y="332" class="m" font-size="15">20 TB × 5.00</text>
+  <text x="511.29999999999995" y="332" class="m bad" font-size="17" text-anchor="end">100.00</text>
+  <text x="58.0" y="366" class="t dim" font-size="17">S3 storage</text>
+  <text x="58.0" y="392" class="m" font-size="15">5,120 GB × 0.025</text>
+  <text x="511.29999999999995" y="392" class="m" font-size="17" text-anchor="end">128.00</text>
+  <line x1="58.0" y1="432" x2="515.3" y2="432" stroke="#5a5a68" stroke-width="1.5"/>
+  <text x="58.0" y="466" class="t h" font-size="21">Total USD / month</text>
+  <text x="511.29999999999995" y="466" class="m h" font-size="21" text-anchor="end">1,166.88</text>
+  <rect x="58.0" y="490" width="457.3" height="22" rx="4" fill="#fb923c" fill-opacity="0.55"/>
+  <g filter="url(#rough)"><rect x="553.3" y="160" width="493.3" height="380" rx="12" class="box" /></g>
+  <rect x="571.3" y="178" width="14" height="26" rx="3" fill="#a78bfa"/>
+  <text x="595.3" y="200" class="t h" font-size="25">RG provisioned</text>
+  <text x="571.3" y="246" class="t dim" font-size="17">Compute</text>
+  <text x="571.3" y="272" class="m" font-size="15">2 × 0.4564 × 720 h</text>
+  <text x="1024.6" y="272" class="m" font-size="17" text-anchor="end">657.22</text>
+  <text x="571.3" y="306" class="t dim" font-size="17">Lake scan</text>
+  <text x="571.3" y="332" class="m" font-size="15">included</text>
+  <text x="1024.6" y="332" class="m" font-size="17" text-anchor="end">0.00</text>
+  <text x="571.3" y="366" class="t dim" font-size="17">S3 storage</text>
+  <text x="571.3" y="392" class="m" font-size="15">5,120 GB × 0.025</text>
+  <text x="1024.6" y="392" class="m" font-size="17" text-anchor="end">128.00</text>
+  <line x1="571.3" y1="432" x2="1028.6" y2="432" stroke="#5a5a68" stroke-width="1.5"/>
+  <text x="571.3" y="466" class="t h" font-size="21">Total USD / month</text>
+  <text x="1024.6" y="466" class="m h" font-size="21" text-anchor="end">785.22</text>
+  <rect x="571.3" y="490" width="307.7" height="22" rx="4" fill="#a78bfa" fill-opacity="0.55"/>
+  <g filter="url(#rough)"><rect x="1066.7" y="160" width="493.3" height="380" rx="12" class="box" /></g>
+  <rect x="1084.7" y="178" width="14" height="26" rx="3" fill="#2dd4bf"/>
+  <text x="1108.7" y="200" class="t h" font-size="25">Serverless</text>
+  <text x="1084.7" y="246" class="t dim" font-size="17">Compute</text>
+  <text x="1084.7" y="272" class="m" font-size="15">8 RPU × 120 h × 0.45</text>
+  <text x="1538.0" y="272" class="m" font-size="17" text-anchor="end">432.00</text>
+  <text x="1084.7" y="306" class="t dim" font-size="17">Lake scan</text>
+  <text x="1084.7" y="332" class="m" font-size="15">in RPU-hours</text>
+  <text x="1538.0" y="332" class="m" font-size="17" text-anchor="end">0.00</text>
+  <text x="1084.7" y="366" class="t dim" font-size="17">S3 storage</text>
+  <text x="1084.7" y="392" class="m" font-size="15">5,120 GB × 0.025</text>
+  <text x="1538.0" y="392" class="m" font-size="17" text-anchor="end">128.00</text>
+  <line x1="1084.7" y1="432" x2="1542.0" y2="432" stroke="#5a5a68" stroke-width="1.5"/>
+  <text x="1084.7" y="466" class="t h" font-size="21">Total USD / month</text>
+  <text x="1538.0" y="466" class="m h" font-size="21" text-anchor="end">560.00</text>
+  <rect x="1084.7" y="490" width="219.5" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.55"/>
+  <g filter="url(#rough)"><rect x="40" y="556" width="860" height="398" rx="10" class="box" /></g>
+  <text x="58" y="588" class="t h accent" font-size="23">RA3: the scan line grows with TB scanned</text>
+  <text x="58" y="618" class="t dim" font-size="17">TB scanned / month</text>
+  <text x="270" y="618" class="t dim" font-size="17">RA3 scan</text>
+  <text x="420" y="618" class="t dim" font-size="17">RA3 total</text>
+  <text x="580" y="618" class="t dim" font-size="17">RG total</text>
+  <text x="740" y="618" class="t dim" font-size="17">Serverless</text>
+  <text x="58" y="648" class="m" font-size="17">2</text>
+  <text x="270" y="648" class="m" font-size="17">10.00</text>
+  <text x="420" y="648" class="m" font-size="17">1,076.88</text>
+  <text x="580" y="648" class="m" font-size="17">785.22</text>
+  <text x="740" y="648" class="m dim" font-size="17">RPU-h</text>
+  <text x="58" y="688" class="m" font-size="17">20</text>
+  <text x="270" y="688" class="m bad" font-size="17">100.00</text>
+  <text x="420" y="688" class="m" font-size="17">1,166.88</text>
+  <text x="580" y="688" class="m" font-size="17">785.22</text>
+  <text x="740" y="688" class="m dim" font-size="17">RPU-h</text>
+  <text x="58" y="728" class="m" font-size="17">200</text>
+  <text x="270" y="728" class="m bad" font-size="17">1,000.00</text>
+  <text x="420" y="728" class="m bad" font-size="17">2,066.88</text>
+  <text x="580" y="728" class="m" font-size="17">785.22 *</text>
+  <text x="740" y="728" class="m dim" font-size="17">RPU-h</text>
+  <text x="58" y="768" class="m" font-size="17">2,000</text>
+  <text x="270" y="768" class="m bad" font-size="17">10,000.00</text>
+  <text x="420" y="768" class="m bad" font-size="17">11,066.88</text>
+  <text x="580" y="768" class="m" font-size="17">785.22 *</text>
+  <text x="740" y="768" class="m dim" font-size="17">RPU-h</text>
+  <text x="58" y="856" class="t dim" font-size="16">* RG has no per-TB charge, but big scans may need more nodes.</text>
+  <text x="58" y="882" class="t dim" font-size="16">Serverless: lake work is billed as RPU-hours, not per TB.</text>
+  <text x="58" y="908" class="t dim" font-size="16">USD, compute + scan + 128.00 S3 storage.</text>
+  <text x="58" y="934" class="t dim" font-size="15">AWS price list for ap-southeast-1, published 2026-11-25. Prices change.</text>
+  <g filter="url(#rough)"><rect x="920" y="556" width="640" height="398" rx="10" class="box" /></g>
+  <text x="938" y="588" class="t h accent" font-size="23">Other charges (Singapore)</text>
+  <text x="938" y="618" class="t" font-size="18"><tspan class="dim">•</tspan> S3 GET: USD 0.004 per 10,000 requests</text>
+  <text x="938" y="652" class="t" font-size="18"><tspan class="dim">•</tspan> Glue Data Catalog: USD 1 per 100,000 objects</text>
+  <text x="958" y="686" class="t" font-size="18">and per 1 M requests, after the free tier</text>
+  <text x="938" y="720" class="t" font-size="18"><tspan class="dim">•</tspan> KMS requests if the files use SSE-KMS</text>
+  <text x="938" y="754" class="t" font-size="18"><tspan class="dim">•</tspan> Local tables in RMS: USD 0.0261 per GB-month</text>
+  <text x="938" y="788" class="t" font-size="18"><tspan class="dim">•</tspan> Cross-Region scans (RG, Serverless): transfer fees</text>
+  <text x="938" y="822" class="t" font-size="18"><tspan class="ok">✓</tspan> Spectrum: no charge for DDL or failed queries</text>
+  <text x="938" y="856" class="t" font-size="18"><tspan class="ok">✓</tspan> Serverless 1-yr reservation (no upfront): 0.351</text>
+  <text x="938" y="890" class="t" font-size="18"><tspan class="warn">!</tspan> Spectrum minimum: 10 MB per query</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data lake queries · 3/4 cost in Singapore</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

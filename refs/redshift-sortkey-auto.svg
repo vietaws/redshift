@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift SORTKEY AUTO: lifecycle and monitoring</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">SORTKEY AUTO</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">the default: Redshift picks the sort key from your queries</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="54" rx="10" class="box" /></g>
+  <text x="58" y="109" class="t h accent" font-size="23">① Table</text>
+  <text x="160" y="108" class="m" font-size="16">CREATE TABLE orders (order_id ..., customer_id ..., product ..., amount ...);   -- no SORTKEY = AUTO</text>
+  <g filter="url(#rough)"><rect x="40" y="146" width="1520" height="112" rx="10" class="box" /></g>
+  <text x="58" y="186" class="t h accent" font-size="24">② Create</text>
+  <text x="58" y="222" class="t dim" font-size="16">CREATE TABLE, no SORTKEY</text>
+  <text x="440" y="190" class="t" font-size="20">No sort key yet: rows stay in load order.</text>
+  <text x="440" y="222" class="t" font-size="20">The table is managed by automatic table optimization.</text>
+  <g filter="url(#rough)"><rect x="1040" y="160" width="504" height="84" rx="8" class="cell" /></g>
+  <text x="1058" y="190" class="t dim" font-size="16">SVV_TABLE_INFO.sortkey1</text>
+  <text x="1058" y="218" class="m" font-size="16">AUTO(SORTKEY)</text>
+  <path d="M 120 260 L 120 274" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="40" y="276" width="1520" height="112" rx="10" class="box" /></g>
+  <text x="58" y="316" class="t h accent" font-size="24">③ Queries run</text>
+  <text x="58" y="352" class="t dim" font-size="16">your workload</text>
+  <text x="440" y="320" class="t" font-size="20">Redshift watches filters such as WHERE customer_id = ...</text>
+  <text x="440" y="352" class="t" font-size="20">Recommendations: twice a day; started within an hour.</text>
+  <g filter="url(#rough)"><rect x="1040" y="290" width="504" height="84" rx="8" class="cell" /></g>
+  <text x="1058" y="320" class="t dim" font-size="16">SVV_ALTER_TABLE_RECOMMENDATIONS</text>
+  <text x="1058" y="348" class="m" font-size="16">sortkey | ALTER ... SORTKEY (customer_id)</text>
+  <path d="M 120 390 L 120 404" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="40" y="406" width="1520" height="112" rx="10" class="box" /></g>
+  <text x="58" y="446" class="t h accent" font-size="24">④ Key applied</text>
+  <text x="58" y="482" class="t dim" font-size="16">within hours, after a minimum number of queries</text>
+  <text x="440" y="450" class="t" font-size="20">Redshift alters the table in the background, with minimal</text>
+  <text x="440" y="482" class="t" font-size="20">impact on queries, or uses a multidimensional layout.</text>
+  <g filter="url(#rough)"><rect x="1040" y="420" width="504" height="84" rx="8" class="info" /></g>
+  <text x="1058" y="450" class="t dim" font-size="16">SVV_TABLE_INFO.sortkey1</text>
+  <text x="1058" y="478" class="m" font-size="16">AUTO(SORTKEY(customer_id))</text>
+  <g filter="url(#rough)"><rect x="40" y="538" width="1000" height="412" rx="10" class="box" /></g>
+  <text x="58" y="570" class="t h accent" font-size="23">⑤ Monitor (sample output: illustrative)</text>
+  <text x="58" y="620" class="m" font-size="16">SELECT "table", sortkey1 FROM svv_table_info;</text>
+  <text x="58" y="658" class="m ok" font-size="16">  orders | AUTO(SORTKEY(customer_id))</text>
+  <text x="58" y="714" class="m" font-size="16">SELECT table_id, type, status FROM svl_auto_worker_action;</text>
+  <text x="58" y="752" class="m ok" font-size="16">  118090 | sortkey | Complete</text>
+  <text x="58" y="808" class="m" font-size="16">SELECT step_attribute FROM sys_query_detail WHERE query_id = ...;</text>
+  <text x="58" y="846" class="m ok" font-size="16">  multi-dimensional   -- this scan used the multidimensional layout</text>
+  <text x="58" y="932" class="t dim" font-size="16">svv_alter_table_recommendations and svl_auto_worker_action: superusers only</text>
+  <g filter="url(#rough)"><rect x="1060" y="538" width="500" height="412" rx="10" class="box" /></g>
+  <text x="1078" y="570" class="t h accent" font-size="23">⑥ Turn AUTO on or off</text>
+  <text x="1078" y="622" class="m" font-size="14">ALTER TABLE orders ALTER SORTKEY AUTO;</text>
+  <text x="1078" y="652" class="t" font-size="20"><tspan class="ok">✓</tspan> on; the current key is kept</text>
+  <text x="1078" y="706" class="m" font-size="14">ALTER TABLE orders ALTER SORTKEY (customer_id);</text>
+  <text x="1078" y="736" class="t" font-size="20"><tspan class="bad">✗</tspan> off; you own the key</text>
+  <text x="1078" y="790" class="m" font-size="14">ALTER TABLE orders ALTER SORTKEY NONE;</text>
+  <text x="1078" y="820" class="t" font-size="20"><tspan class="bad">✗</tspan> off; no sort key</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift sort keys · 4/5 AUTO</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

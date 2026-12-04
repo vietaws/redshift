@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data sharing in one Region: producer, consumers, who pays</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Redshift data sharing</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">live data, no copy · one Region</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="54" rx="10" class="box" /></g>
+  <text x="58" y="109" class="t h accent" font-size="23">① Share</text>
+  <text x="170" y="108" class="t" font-size="19">etl-wh shares schema sales of database retail as sales_share (fact_orders, fact_order_items, dim_customer, dim_product)</text>
+  <g filter="url(#rough)"><rect x="40" y="146" width="1040" height="556" rx="12" class="sec" /></g>
+  <text x="58" y="176" class="t h accent" font-size="23">② ap-southeast-1 (Singapore)</text>
+  <g filter="url(#rough)"><rect x="60" y="194" width="640" height="490" rx="10" class="box" /></g>
+  <text x="78" y="222" class="t h" font-size="20">Account A</text>
+  <text x="682" y="222" class="m dim" font-size="13" text-anchor="end">111111111111 (example)</text>
+  <g filter="url(#rough)"><rect x="720" y="194" width="340" height="490" rx="10" class="box" /></g>
+  <text x="738" y="222" class="t h" font-size="20">Account B</text>
+  <text x="1042" y="222" class="m dim" font-size="13" text-anchor="end">222222222222 (example)</text>
+  <g filter="url(#rough)"><rect x="80" y="240" width="290" height="260" rx="10" class="card" /></g>
+  <text x="96" y="270" class="t" font-size="21"><tspan class="h" fill="#2dd4bf">etl-wh</tspan><tspan class="dim"> · producer</tspan></text>
+  <text x="96" y="298" class="t dim" font-size="16">provisioned or Serverless</text>
+  <text x="96" y="321" class="t dim" font-size="16">database retail, schema sales</text>
+  <rect x="96" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="334" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="96" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="344" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="96" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="354" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="96" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="364" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="96" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="374" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="96" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="132" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="168" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="204" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="240" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="276" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <rect x="312" y="384" width="30" height="7" rx="2" fill="#2dd4bf" fill-opacity="0.35"/>
+  <text x="96" y="412" class="t dim" font-size="15">stored once in managed storage</text>
+  <g filter="url(#rough)"><rect x="96" y="424" width="258" height="62" rx="8" class="info" /></g>
+  <text x="112" y="448" class="t dim" font-size="15">datashare</text>
+  <text x="112" y="474" class="m" font-size="17">sales_share</text>
+  <g filter="url(#rough)"><rect x="450" y="240" width="230" height="260" rx="10" class="card" /></g>
+  <text x="466" y="270" class="t" font-size="21"><tspan class="h" fill="#fbbf24">bi-wh</tspan><tspan class="dim"> · consumer</tspan></text>
+  <text x="466" y="298" class="t dim" font-size="16">same account</text>
+  <text x="466" y="321" class="t dim" font-size="16">db retail_shared</text>
+  <text x="466" y="344" class="t dim" font-size="16">from sales_share</text>
+  <rect x="466" y="362" width="198" height="38" rx="5" class="empty" />
+  <text x="474" y="384" class="t dim" font-size="15">no copy stored</text>
+  <text x="466" y="434" class="t" font-size="16">runs its own compute</text>
+  <text x="466" y="460" class="t dim" font-size="15">dashboards</text>
+  <g filter="url(#rough)"><rect x="740" y="240" width="300" height="260" rx="10" class="card" /></g>
+  <text x="756" y="270" class="t" font-size="21"><tspan class="h" fill="#a78bfa">ds-wh</tspan><tspan class="dim"> · consumer</tspan></text>
+  <text x="756" y="298" class="t dim" font-size="16">cross-account</text>
+  <text x="756" y="321" class="t dim" font-size="16">db retail_shared</text>
+  <text x="756" y="344" class="t dim" font-size="16">from sales_share</text>
+  <rect x="756" y="362" width="268" height="38" rx="5" class="empty" />
+  <text x="764" y="384" class="t dim" font-size="15">no copy stored</text>
+  <text x="756" y="434" class="t" font-size="16">runs its own compute</text>
+  <text x="756" y="460" class="t dim" font-size="15">data science</text>
+  <path d="M 372 300 L 446 300" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <path d="M 225 502 L 225 524 L 890 524 L 890 504" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <text x="80" y="568" class="t" font-size="17"><tspan class="accent">→</tspan> same account: GRANT USAGE … TO NAMESPACE</text>
+  <text x="100" y="591" class="t dim" font-size="15">no authorize step</text>
+  <text x="80" y="630" class="t" font-size="17"><tspan class="accent">→</tspan> cross-account: GRANT USAGE … TO ACCOUNT,</text>
+  <text x="100" y="653" class="t dim" font-size="15">then A authorizes and B associates (see 3/5)</text>
+  <g filter="url(#rough)"><rect x="1100" y="146" width="460" height="270" rx="10" class="box" /></g>
+  <text x="1118" y="178" class="t h accent" font-size="23">③ Who pays</text>
+  <text x="1118" y="208" class="t" font-size="18"><tspan class="ok">✓</tspan> Producer: storage, once</text>
+  <text x="1118" y="240" class="t" font-size="18"><tspan class="ok">✓</tspan> Each consumer: its own compute</text>
+  <text x="1118" y="272" class="t" font-size="18"><tspan class="ok">✓</tspan> No data transfer charge in one Region</text>
+  <text x="1118" y="304" class="t" font-size="18"><tspan class="bad">✗</tspan> No second copy, no sync ETL</text>
+  <text x="1118" y="336" class="t" font-size="18"><tspan class="dim">•</tspan> Consumers see each producer commit</text>
+  <text x="1138" y="368" class="t" font-size="18">in their next transaction</text>
+  <g filter="url(#rough)"><rect x="1100" y="432" width="460" height="270" rx="10" class="box" /></g>
+  <text x="1118" y="464" class="t h accent" font-size="23">④ Same for both types</text>
+  <text x="1118" y="494" class="t" font-size="18"><tspan class="ok">✓</tspan> Any mix: provisioned or Serverless</text>
+  <text x="1138" y="526" class="t" font-size="18">on either side</text>
+  <text x="1118" y="558" class="t" font-size="18"><tspan class="ok">✓</tspan> Same SQL and shareable objects</text>
+  <text x="1118" y="590" class="t" font-size="18"><tspan class="ok">✓</tspan> Same permissions and handshake</text>
+  <text x="1118" y="622" class="t" font-size="18"><tspan class="ok">✓</tspan> Same split of who pays</text>
+  <text x="1118" y="654" class="t" font-size="18"><tspan class="warn">!</tspan> Query speed = consumer's compute</text>
+  <g filter="url(#rough)"><rect x="40" y="720" width="1520" height="230" rx="10" class="box" /></g>
+  <text x="58" y="752" class="t h accent" font-size="23">⑤ Provisioned vs Serverless: the only differences</text>
+  <text x="58" y="782" class="t dim" font-size="18">Topic</text>
+  <text x="270" y="782" class="t dim" font-size="18">Provisioned cluster</text>
+  <text x="1050" y="782" class="t dim" font-size="18">Serverless</text>
+  <text x="58" y="812" class="t" font-size="18">Can share</text>
+  <text x="270" y="812" class="t" font-size="18">RG or RA3 node types only</text>
+  <text x="1050" y="812" class="t" font-size="18">always</text>
+  <text x="58" y="842" class="t" font-size="18">Encryption</text>
+  <text x="270" y="842" class="t" font-size="18">may be unencrypted; same account needs the same type *</text>
+  <text x="1050" y="842" class="t" font-size="18">always encrypted</text>
+  <text x="58" y="872" class="t" font-size="18">Consumer cost</text>
+  <text x="270" y="872" class="t" font-size="18">node-hours while it runs, queries or not</text>
+  <text x="1050" y="872" class="t" font-size="18">RPU-hours only while active</text>
+  <text x="58" y="902" class="t" font-size="18">Writes (sizing)</text>
+  <text x="270" y="902" class="t" font-size="18">consumer ≥ 2 nodes; ≤ 64 producer slices per node</text>
+  <text x="1050" y="902" class="t" font-size="18">none when both are Serverless</text>
+  <text x="58" y="936" class="t dim" font-size="15">* inferred: an unencrypted cluster can't share with Serverless in the same account. Account IDs are examples.</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data sharing · 1/5 architecture · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

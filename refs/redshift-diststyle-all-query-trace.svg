@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      .t  { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      text { white-space: pre; }
+      .h  { font-weight: 700; }
+      .m  { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .node { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2.5; }
+      .slice { fill: #2a2a33; stroke: #8a8a99; stroke-width: 2; }
+      .copy { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .part { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .viet { fill: #2dd4bf; } .nam { fill: #fbbf24; } .khoa { fill: #a78bfa; } .thu { fill: #f472b6; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/>
+    </filter>
+    <marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9c9d6"/>
+    </marker>
+    <marker id="arrt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#16161c"/>
+
+  <!-- title -->
+  <text x="40" y="50" class="t h" font-size="40">DISTSTYLE ALL · query trace</text>
+  <text x="1560" y="50" class="t dim" font-size="22" text-anchor="end">customers = ALL, orders = EVEN, 2 nodes × 2 slices</text>
+
+  <!-- query -->
+  <g filter="url(#rough)"><rect x="40" y="70" width="1520" height="96" rx="10" class="box"/></g>
+  <text x="58" y="96" class="t h accent" font-size="24">Sample query</text>
+  <text x="58" y="126" class="m" font-size="19">SELECT c.name, SUM(o.amount) AS total</text>
+  <text x="58" y="152" class="m" font-size="19">FROM orders o JOIN customers c ON o.customer_id = c.customer_id  GROUP BY c.name  ORDER BY total DESC;</text>
+
+  <text x="40" y="204" class="t h accent" font-size="26">Step 1 · Each slice scans its orders and joins with the customers copy on its own node</text>
+
+  <!-- Node 1 -->
+  <g filter="url(#rough)"><rect x="40" y="218" width="750" height="340" rx="12" class="node"/></g>
+  <text x="58" y="248" class="t h" font-size="24">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="260" y="228" width="514" height="30" rx="6" class="copy"/></g>
+  <text x="274" y="249" class="t" font-size="16">★ copy on Slice 0: <tspan class="viet">C1 Viet</tspan> · <tspan class="nam">C2 Nam</tspan> · <tspan class="khoa">C3 Khoa</tspan> · <tspan class="thu">C4 Thu</tspan></text>
+
+  <!-- S0 -->
+  <g filter="url(#rough)"><rect x="56" y="270" width="352" height="272" rx="8" class="slice"/></g>
+  <text x="72" y="298" class="t h" font-size="23">Slice 0</text>
+  <text x="394" y="298" class="t dim" font-size="16" text-anchor="end">customers: own copy</text>
+  <text x="72" y="330" class="t dim" font-size="18">order   customer        amount</text>
+  <text x="72" y="358" class="m" font-size="17">101   C1 <tspan class="viet">Viet</tspan>      $120</text>
+  <text x="72" y="386" class="m" font-size="17">105   C4 <tspan class="thu">Thu</tspan>       $60</text>
+  <g filter="url(#rough)"><rect x="72" y="410" width="320" height="112" rx="6" class="part"/></g>
+  <text x="88" y="438" class="t accent h" font-size="20">partial SUM on Slice 0</text>
+  <text x="88" y="470" class="t" font-size="22"><tspan class="viet">Viet</tspan> 120</text>
+  <text x="88" y="502" class="t" font-size="22"><tspan class="thu">Thu</tspan> 60</text>
+
+  <!-- S1 -->
+  <g filter="url(#rough)"><rect x="422" y="270" width="352" height="272" rx="8" class="slice"/></g>
+  <text x="438" y="298" class="t h" font-size="23">Slice 1</text>
+  <text x="760" y="298" class="t dim" font-size="16" text-anchor="end">customers: Slice 0 copy</text>
+  <text x="438" y="330" class="t dim" font-size="18">order   customer        amount</text>
+  <text x="438" y="358" class="m" font-size="17">102   C2 <tspan class="nam">Nam</tspan>       $80</text>
+  <text x="438" y="386" class="m" font-size="17">106   C2 <tspan class="nam">Nam</tspan>       $150</text>
+  <g filter="url(#rough)"><rect x="438" y="410" width="320" height="112" rx="6" class="part"/></g>
+  <text x="454" y="438" class="t accent h" font-size="20">partial SUM on Slice 1</text>
+  <text x="454" y="470" class="t" font-size="22"><tspan class="nam">Nam</tspan> 230 <tspan class="dim" font-size="18">(80 + 150)</tspan></text>
+
+  <!-- Node 2 -->
+  <g filter="url(#rough)"><rect x="810" y="218" width="750" height="340" rx="12" class="node"/></g>
+  <text x="828" y="248" class="t h" font-size="24">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="1030" y="228" width="514" height="30" rx="6" class="copy"/></g>
+  <text x="1044" y="249" class="t" font-size="16">★ copy on Slice 2: <tspan class="viet">C1 Viet</tspan> · <tspan class="nam">C2 Nam</tspan> · <tspan class="khoa">C3 Khoa</tspan> · <tspan class="thu">C4 Thu</tspan></text>
+
+  <!-- S2 -->
+  <g filter="url(#rough)"><rect x="826" y="270" width="352" height="272" rx="8" class="slice"/></g>
+  <text x="842" y="298" class="t h" font-size="23">Slice 2</text>
+  <text x="1164" y="298" class="t dim" font-size="16" text-anchor="end">customers: own copy</text>
+  <text x="842" y="330" class="t dim" font-size="18">order   customer        amount</text>
+  <text x="842" y="358" class="m" font-size="17">103   C1 <tspan class="viet">Viet</tspan>      $45</text>
+  <text x="842" y="386" class="m" font-size="17">107   C3 <tspan class="khoa">Khoa</tspan>      $90</text>
+  <g filter="url(#rough)"><rect x="842" y="410" width="320" height="112" rx="6" class="part"/></g>
+  <text x="858" y="438" class="t accent h" font-size="20">partial SUM on Slice 2</text>
+  <text x="858" y="470" class="t" font-size="22"><tspan class="viet">Viet</tspan> 45</text>
+  <text x="858" y="502" class="t" font-size="22"><tspan class="khoa">Khoa</tspan> 90</text>
+
+  <!-- S3 -->
+  <g filter="url(#rough)"><rect x="1192" y="270" width="352" height="272" rx="8" class="slice"/></g>
+  <text x="1208" y="298" class="t h" font-size="23">Slice 3</text>
+  <text x="1530" y="298" class="t dim" font-size="16" text-anchor="end">customers: Slice 2 copy</text>
+  <text x="1208" y="330" class="t dim" font-size="18">order   customer        amount</text>
+  <text x="1208" y="358" class="m" font-size="17">104   C3 <tspan class="khoa">Khoa</tspan>      $200</text>
+  <text x="1208" y="386" class="m" font-size="17">108   C1 <tspan class="viet">Viet</tspan>      $30</text>
+  <g filter="url(#rough)"><rect x="1208" y="410" width="320" height="112" rx="6" class="part"/></g>
+  <text x="1224" y="438" class="t accent h" font-size="20">partial SUM on Slice 3</text>
+  <text x="1224" y="470" class="t" font-size="22"><tspan class="khoa">Khoa</tspan> 200</text>
+  <text x="1224" y="502" class="t" font-size="22"><tspan class="viet">Viet</tspan> 30</text>
+
+  <!-- arrows down -->
+  <path d="M 540 560 L 540 604" stroke="#c9c9d6" stroke-width="3" marker-end="url(#arrw)"/>
+  <path d="M 1070 560 L 560 604" stroke="#c9c9d6" stroke-width="3" marker-end="url(#arrw)"/>
+
+  <text x="40" y="596" class="t h accent" font-size="26">Step 2 · Combine partial sums</text>
+
+  <!-- final result -->
+  <g filter="url(#rough)"><rect x="40" y="610" width="560" height="236" rx="10" class="copy"/></g>
+  <text x="58" y="640" class="t h" font-size="24">Result (leader returns)</text>
+  <text x="58" y="672" class="t dim" font-size="19">name       total     = from slices</text>
+  <g class="t" font-size="23">
+    <text x="58" y="706" class="khoa">Khoa</text><text x="168" y="706" class="m" font-size="19">290</text><text x="258" y="706" class="dim" font-size="20">= 200 (S3) + 90 (S2)</text>
+    <text x="58" y="740" class="nam">Nam</text><text x="168" y="740" class="m" font-size="19">230</text><text x="258" y="740" class="dim" font-size="20">= 80 + 150 (S1)</text>
+    <text x="58" y="774" class="viet">Viet</text><text x="168" y="774" class="m" font-size="19">195</text><text x="258" y="774" class="dim" font-size="20">= 120 (S0) + 45 (S2) + 30 (S3)</text>
+    <text x="58" y="808" class="thu">Thu</text><text x="168" y="808" class="m" font-size="19">60</text><text x="258" y="808" class="dim" font-size="20">= 60 (S0)</text>
+  </g>
+  <text x="58" y="836" class="t dim" font-size="17">Total 775 = sum of all 8 orders ✓</text>
+
+  <!-- explain -->
+  <g filter="url(#rough)"><rect x="620" y="610" width="520" height="236" rx="10" class="box"/></g>
+  <text x="638" y="640" class="t h" font-size="24">EXPLAIN <tspan class="dim" font-size="18">(simplified)</tspan></text>
+  <g class="m" font-size="15">
+    <text x="638" y="670">XN Merge (ORDER BY total DESC)</text>
+    <text x="638" y="692">  -&gt; XN Network  Send to leader</text>
+    <text x="638" y="714">    -&gt; XN HashAggregate  (GROUP BY name)</text>
+    <text x="638" y="736">      -&gt; XN Hash Join <tspan fill="#4ade80">DS_DIST_ALL_NONE</tspan></text>
+    <text x="638" y="758">           Hash Cond: o.customer_id = c.customer_id</text>
+    <text x="638" y="780">         -&gt; XN Seq Scan on orders o</text>
+    <text x="638" y="802">         -&gt; XN Hash</text>
+    <text x="638" y="824">           -&gt; XN Seq Scan on customers c</text>
+  </g>
+
+  <!-- key points -->
+  <g filter="url(#rough)"><rect x="1160" y="610" width="400" height="236" rx="10" class="box"/></g>
+  <text x="1178" y="640" class="t h" font-size="24">Why it matters</text>
+  <g class="t" font-size="18">
+    <text x="1178" y="674"><tspan class="ok">✓</tspan> Join needs no network transfer</text>
+    <text x="1178" y="704"><tspan class="ok">✓</tspan> Works for any orders distribution</text>
+    <text x="1178" y="734"><tspan class="bad">✗</tspan> customers stored 2× (once per node)</text>
+    <text x="1178" y="764"><tspan class="bad">✗</tspan> Every write to customers runs on</text>
+    <text x="1200" y="788">every node</text>
+    <text x="1178" y="820" class="dim" font-size="17">Slices read the copy on their own node</text>
+  </g>
+
+  <!-- footer -->
+  <line x1="40" y1="864" x2="1560" y2="864" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="888" class="t dim" font-size="20">Amazon Redshift distribution styles · 1/4 ALL · query trace</text>
+  <text x="1560" y="888" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

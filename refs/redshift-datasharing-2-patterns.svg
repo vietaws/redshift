@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data sharing patterns: hub, team to team, environments</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data sharing patterns</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">from the use cases in the AWS docs</text>
+  <g filter="url(#rough)"><rect x="40.0" y="80" width="493.3" height="460" rx="12" class="box" /></g>
+  <text x="58.0" y="114" class="t h accent" font-size="23">① Hub: one ETL producer</text>
+  <g filter="url(#rough)"><rect x="196.64999999999998" y="140" width="180" height="58" rx="8" class="card" /></g>
+  <text x="286.65" y="166" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#2dd4bf">etl-wh</tspan></text>
+  <text x="286.65" y="187" class="t dim" font-size="14" text-anchor="middle">loads + shares</text>
+  <path d="M 286.65 200 L 129.0 276" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="64.0" y="280" width="130" height="40" rx="8" class="card" /></g>
+  <text x="129.0" y="306" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#fbbf24">bi-wh</tspan></text>
+  <path d="M 286.65 200 L 286.65 276" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="221.64999999999998" y="280" width="130" height="40" rx="8" class="card" /></g>
+  <text x="286.65" y="306" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#a78bfa">ds-wh</tspan></text>
+  <path d="M 286.65 200 L 444.29999999999995 276" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="379.29999999999995" y="280" width="130" height="40" rx="8" class="card" /></g>
+  <text x="444.29999999999995" y="306" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#f472b6">fin-wh</tspan></text>
+  <text x="58.0" y="364" class="t dim" font-size="16">sales_share → three readers</text>
+  <text x="58.0" y="404" class="t" font-size="18"><tspan class="ok">✓</tspan> ETL load doesn't slow BI queries</text>
+  <text x="58.0" y="436" class="t" font-size="18"><tspan class="ok">✓</tspan> Chargeback per consumer</text>
+  <text x="58.0" y="468" class="t" font-size="18"><tspan class="ok">✓</tspan> Size each consumer for its job</text>
+  <text x="58.0" y="500" class="t" font-size="18"><tspan class="warn">!</tspan> Readers are read-only by default</text>
+  <g filter="url(#rough)"><rect x="553.3" y="80" width="493.3" height="460" rx="12" class="box" /></g>
+  <text x="571.3" y="114" class="t h accent" font-size="23">② Team to team</text>
+  <g filter="url(#rough)"><rect x="583.3" y="190" width="170" height="58" rx="8" class="card" /></g>
+  <text x="668.3" y="216" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#2dd4bf">sales-wh</tspan></text>
+  <text x="668.3" y="237" class="t dim" font-size="14" text-anchor="middle">owns sales</text>
+  <g filter="url(#rough)"><rect x="846.5999999999999" y="190" width="170" height="58" rx="8" class="card" /></g>
+  <text x="931.5999999999999" y="216" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#fb923c">mkt-wh</tspan></text>
+  <text x="931.5999999999999" y="237" class="t dim" font-size="14" text-anchor="middle">owns campaigns</text>
+  <path d="M 757.3 204 L 842.5999999999999 204" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <path d="M 842.5999999999999 234 L 757.3 234" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <text x="799.9499999999999" y="176" class="m" font-size="14" text-anchor="middle">sales_share</text>
+  <text x="799.9499999999999" y="270" class="m" font-size="14" text-anchor="middle">mkt_share</text>
+  <text x="571.3" y="364" class="t dim" font-size="16">each team is producer and consumer</text>
+  <text x="571.3" y="404" class="t" font-size="18"><tspan class="ok">✓</tspan> Each team owns and shares its data</text>
+  <text x="571.3" y="436" class="t" font-size="18"><tspan class="ok">✓</tspan> Join the other team's live data</text>
+  <text x="571.3" y="468" class="t" font-size="18"><tspan class="bad">✗</tspan> Can't reshare a shared table</text>
+  <text x="591.3" y="500" class="t" font-size="18">copy it into a local table first</text>
+  <g filter="url(#rough)"><rect x="1066.7" y="80" width="493.3" height="460" rx="12" class="box" /></g>
+  <text x="1084.7" y="114" class="t h accent" font-size="23">③ Environments</text>
+  <g filter="url(#rough)"><rect x="1223.3500000000001" y="140" width="180" height="58" rx="8" class="card" /></g>
+  <text x="1313.3500000000001" y="166" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#2dd4bf">prod-wh</tspan></text>
+  <text x="1313.3500000000001" y="187" class="t dim" font-size="14" text-anchor="middle">production</text>
+  <path d="M 1313.3500000000001 200 L 1181.7 276" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="1106.7" y="280" width="150" height="40" rx="8" class="card" /></g>
+  <text x="1181.7" y="306" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#38bdf8">dev-wh</tspan></text>
+  <path d="M 1313.3500000000001 200 L 1445.0 276" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="1370.0" y="280" width="150" height="40" rx="8" class="card" /></g>
+  <text x="1445.0" y="306" class="t" font-size="19" text-anchor="middle"><tspan class="h" fill="#fde047">test-wh</tspan></text>
+  <text x="1084.7" y="364" class="t dim" font-size="16">prod_share → dev and test</text>
+  <text x="1084.7" y="404" class="t" font-size="18"><tspan class="ok">✓</tspan> Test on current prod data</text>
+  <text x="1084.7" y="436" class="t" font-size="18"><tspan class="ok">✓</tspan> Share only the schemas needed</text>
+  <text x="1084.7" y="468" class="t" font-size="18"><tspan class="ok">✓</tspan> No prod copy to refresh</text>
+  <text x="1084.7" y="500" class="t" font-size="18"><tspan class="warn">!</tspan> Grant writes only on purpose</text>
+  <g filter="url(#rough)"><rect x="40" y="560" width="1520" height="390" rx="10" class="box" /></g>
+  <text x="58" y="592" class="t h accent" font-size="23">④ Which pattern? Scenarios</text>
+  <text x="58" y="622" class="t dim" font-size="19">Scenario</text>
+  <text x="640" y="622" class="t dim" font-size="19">Pattern</text>
+  <text x="940" y="622" class="t dim" font-size="19">Why</text>
+  <text x="58" y="652" class="t" font-size="19">Nightly ETL feeds dashboards and data science</text>
+  <text x="640" y="652" class="t ok" font-size="19">① Hub</text>
+  <text x="940" y="652" class="t" font-size="19">isolate reads from ETL, bill each team</text>
+  <text x="58" y="696" class="t" font-size="19">Sales and marketing join each other's data</text>
+  <text x="640" y="696" class="t ok" font-size="19">② Team to team</text>
+  <text x="940" y="696" class="t" font-size="19">each team keeps ownership</text>
+  <text x="58" y="740" class="t" font-size="19">Developers test new queries on real data</text>
+  <text x="640" y="740" class="t ok" font-size="19">③ Environments</text>
+  <text x="940" y="740" class="t" font-size="19">live data, read-only unless you grant writes</text>
+  <text x="58" y="784" class="t" font-size="19">One team needs another team's shared table</text>
+  <text x="640" y="784" class="t bad" font-size="19">✗ reshare</text>
+  <text x="940" y="784" class="t" font-size="19">not allowed: copy, then share</text>
+  <text x="58" y="828" class="t" font-size="19">Sell or license data to other companies</text>
+  <text x="640" y="828" class="t warn" font-size="19">AWS Data Exchange</text>
+  <text x="940" y="828" class="t" font-size="19">datashare product (not in this series)</text>
+  <text x="58" y="936" class="t dim" font-size="15">Pattern names are illustrative; the use cases come from the data sharing overview.</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data sharing · 2/5 patterns · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift DISTSTYLE ALL anti-pattern 2/3: frequently updated dimension</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">ALL anti-pattern 2/3</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">a frequently updated dimension stored as ALL</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="84" rx="10" class="box" /></g>
+  <text x="58" y="100" class="t" font-size="20">Scenario: the app updates customers.status every minute. customers is ALL so joins with orders need no data movement.</text>
+  <text x="58" y="130" class="m" font-size="14">① UPDATE customers SET status='active' WHERE customer_id='C2';   ② ... SET status='active' WHERE customer_id='C4';</text>
+  <text x="58" y="150" class="m" font-size="14">③ UPDATE customers SET status='idle' WHERE customer_id='C2';     strikethrough = deleted row version, stays on disk until VACUUM</text>
+  <g filter="url(#rough)"><rect x="40" y="176" width="750" height="544" rx="12" class="badp" /></g>
+  <text x="58" y="210" class="t h" font-size="25"><tspan class="bad">✗</tspan> Bad: changing columns in an ALL table</text>
+  <text x="58" y="236" class="m" font-size="14">CREATE TABLE customers (customer_id, name, status, ...) DISTSTYLE ALL;</text>
+  <g filter="url(#rough)"><rect x="52" y="256" width="352" height="346" rx="10" class="card" /></g>
+  <text x="64" y="281" class="t h" font-size="21">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="62.0" y="292" width="161.0" height="300" rx="7" class="cell" /></g>
+  <text x="72.0" y="314" class="t h" font-size="18">Slice 0</text>
+  <text x="72.0" y="338" class="t dim" font-size="15">customers (ALL)</text>
+  <text x="72.0" y="362" class="t" font-size="16"><tspan fill="#2dd4bf">C1 Viet</tspan> active </text>
+  <text x="72.0" y="384" class="t ghost" font-size="15">C2 Nam idle ①</text>
+  <text x="72.0" y="406" class="t ghost" font-size="15">C2 Nam active ③</text>
+  <text x="72.0" y="428" class="t" font-size="16"><tspan fill="#fbbf24">C2 Nam</tspan> idle now</text>
+  <text x="72.0" y="450" class="t" font-size="16"><tspan fill="#a78bfa">C3 Khoa</tspan> active </text>
+  <text x="72.0" y="472" class="t ghost" font-size="15">C4 Thu idle ②</text>
+  <text x="72.0" y="494" class="t" font-size="16"><tspan fill="#f472b6">C4 Thu</tspan> active now</text>
+  <text x="72.0" y="542" class="t warn" font-size="15">3 new versions</text>
+  <text x="72.0" y="562" class="t bad" font-size="15">3 deleted versions</text>
+  <text x="72.0" y="582" class="t dim" font-size="15">on this node</text>
+  <g filter="url(#rough)"><rect x="233.0" y="292" width="161.0" height="300" rx="7" class="cell" /></g>
+  <text x="243.0" y="314" class="t h" font-size="18">Slice 1</text>
+  <rect x="241.0" y="326" width="145.0" height="82" rx="5" class="empty" />
+  <text x="249.0" y="348" class="t dim" font-size="15">no rows stored</text>
+  <text x="249.0" y="370" class="t dim" font-size="15">(reads Slice 0</text>
+  <text x="249.0" y="392" class="t dim" font-size="15">copy)</text>
+  <g filter="url(#rough)"><rect x="418" y="256" width="352" height="346" rx="10" class="card" /></g>
+  <text x="430" y="281" class="t h" font-size="21">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="428.0" y="292" width="161.0" height="300" rx="7" class="cell" /></g>
+  <text x="438.0" y="314" class="t h" font-size="18">Slice 2</text>
+  <text x="438.0" y="338" class="t dim" font-size="15">customers (ALL)</text>
+  <text x="438.0" y="362" class="t" font-size="16"><tspan fill="#2dd4bf">C1 Viet</tspan> active </text>
+  <text x="438.0" y="384" class="t ghost" font-size="15">C2 Nam idle ①</text>
+  <text x="438.0" y="406" class="t ghost" font-size="15">C2 Nam active ③</text>
+  <text x="438.0" y="428" class="t" font-size="16"><tspan fill="#fbbf24">C2 Nam</tspan> idle now</text>
+  <text x="438.0" y="450" class="t" font-size="16"><tspan fill="#a78bfa">C3 Khoa</tspan> active </text>
+  <text x="438.0" y="472" class="t ghost" font-size="15">C4 Thu idle ②</text>
+  <text x="438.0" y="494" class="t" font-size="16"><tspan fill="#f472b6">C4 Thu</tspan> active now</text>
+  <text x="438.0" y="542" class="t warn" font-size="15">3 new versions</text>
+  <text x="438.0" y="562" class="t bad" font-size="15">3 deleted versions</text>
+  <text x="438.0" y="582" class="t dim" font-size="15">on this node</text>
+  <g filter="url(#rough)"><rect x="599.0" y="292" width="161.0" height="300" rx="7" class="cell" /></g>
+  <text x="609.0" y="314" class="t h" font-size="18">Slice 3</text>
+  <rect x="607.0" y="326" width="145.0" height="82" rx="5" class="empty" />
+  <text x="615.0" y="348" class="t dim" font-size="15">no rows stored</text>
+  <text x="615.0" y="370" class="t dim" font-size="15">(reads Slice 2</text>
+  <text x="615.0" y="392" class="t dim" font-size="15">copy)</text>
+  <text x="58" y="638" class="t" font-size="19">3 UPDATEs → 6 new row versions (3 per node)</text>
+  <text x="58" y="666" class="t" font-size="19">              + 6 deleted versions waiting for VACUUM</text>
+  <text x="58" y="696" class="t bad" font-size="18">every update is repeated on every node</text>
+  <g filter="url(#rough)"><rect x="810" y="176" width="750" height="544" rx="12" class="goodp" /></g>
+  <text x="828" y="210" class="t h" font-size="25"><tspan class="ok">✓</tspan> Better: split static and changing columns</text>
+  <text x="828" y="236" class="m" font-size="14">customer_profile (customer_id, name, ...)  DISTSTYLE ALL;</text>
+  <text x="828" y="256" class="m" font-size="14">customer_status  (customer_id, status)  DISTKEY(customer_id);</text>
+  <g filter="url(#rough)"><rect x="822" y="272" width="352" height="330" rx="10" class="card" /></g>
+  <text x="834" y="297" class="t h" font-size="21">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="832.0" y="308" width="161.0" height="284" rx="7" class="cell" /></g>
+  <text x="842.0" y="330" class="t h" font-size="18">Slice 0</text>
+  <text x="842.0" y="354" class="t dim" font-size="14">profile (ALL)</text>
+  <rect x="841.0" y="362" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="857.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="877.0" y="362" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="893.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="913.0" y="362" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="929.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="949.0" y="362" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="965.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="842.0" y="420" class="t dim" font-size="14">status (KEY)</text>
+  <text x="842.0" y="444" class="t ghost" font-size="15">C4 Thu idle ②</text>
+  <text x="842.0" y="466" class="t" font-size="16"><tspan fill="#f472b6">C4 Thu</tspan> active now</text>
+  <g filter="url(#rough)"><rect x="1003.0" y="308" width="161.0" height="284" rx="7" class="cell" /></g>
+  <text x="1013.0" y="330" class="t h" font-size="18">Slice 1</text>
+  <text x="1013.0" y="354" class="t dim" font-size="14">profile: none</text>
+  <text x="1013.0" y="376" class="t dim" font-size="14">(reads Slice 0 copy)</text>
+  <text x="1013.0" y="420" class="t dim" font-size="14">status (KEY)</text>
+  <text x="1013.0" y="444" class="t" font-size="16"><tspan fill="#2dd4bf">C1 Viet</tspan> active </text>
+  <g filter="url(#rough)"><rect x="1188" y="272" width="352" height="330" rx="10" class="card" /></g>
+  <text x="1200" y="297" class="t h" font-size="21">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="1198.0" y="308" width="161.0" height="284" rx="7" class="cell" /></g>
+  <text x="1208.0" y="330" class="t h" font-size="18">Slice 2</text>
+  <text x="1208.0" y="354" class="t dim" font-size="14">profile (ALL)</text>
+  <rect x="1207.0" y="362" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1223.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="1243.0" y="362" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="1259.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="1279.0" y="362" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="1295.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="1315.0" y="362" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="1331.0" y="378" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="1208.0" y="420" class="t dim" font-size="14">status (KEY)</text>
+  <text x="1208.0" y="444" class="t ghost" font-size="15">C2 Nam idle ①</text>
+  <text x="1208.0" y="466" class="t ghost" font-size="15">C2 Nam active ③</text>
+  <text x="1208.0" y="488" class="t" font-size="16"><tspan fill="#fbbf24">C2 Nam</tspan> idle now</text>
+  <g filter="url(#rough)"><rect x="1369.0" y="308" width="161.0" height="284" rx="7" class="cell" /></g>
+  <text x="1379.0" y="330" class="t h" font-size="18">Slice 3</text>
+  <text x="1379.0" y="354" class="t dim" font-size="14">profile: none</text>
+  <text x="1379.0" y="376" class="t dim" font-size="14">(reads Slice 2 copy)</text>
+  <text x="1379.0" y="420" class="t dim" font-size="14">status (KEY)</text>
+  <text x="1379.0" y="444" class="t" font-size="16"><tspan fill="#a78bfa">C3 Khoa</tspan> active </text>
+  <text x="828" y="638" class="t" font-size="19">3 UPDATEs → 3 new row versions (each row once)</text>
+  <text x="828" y="666" class="t" font-size="19">              + 3 deleted versions, only on Slices 0 and 2</text>
+  <text x="828" y="696" class="t dim" font-size="17">profile = customer_profile, status = customer_status; KEY placement is illustrative</text>
+  <g filter="url(#rough)"><rect x="40" y="740" width="750" height="214" rx="10" class="box" /></g>
+  <text x="58" y="772" class="t h accent" font-size="23">If the cluster grows (60 UPDATEs per hour)</text>
+  <text x="58" y="802" class="t dim" font-size="16">Nodes</text>
+  <text x="150" y="802" class="t dim" font-size="16">ALL: row writes / h</text>
+  <text x="370" y="802" class="t dim" font-size="16">ALL: deleted versions / h</text>
+  <text x="620" y="802" class="t dim" font-size="16">Split design</text>
+  <text x="58" y="832" class="m" font-size="16">2</text>
+  <text x="150" y="832" class="m" font-size="16">120</text>
+  <text x="370" y="832" class="m" font-size="16">120</text>
+  <text x="620" y="832" class="m ok" font-size="16">60 / 60</text>
+  <text x="58" y="860" class="m" font-size="16">4</text>
+  <text x="150" y="860" class="m" font-size="16">240</text>
+  <text x="370" y="860" class="m" font-size="16">240</text>
+  <text x="620" y="860" class="m ok" font-size="16">60 / 60</text>
+  <text x="58" y="888" class="m" font-size="16">10</text>
+  <text x="150" y="888" class="m bad" font-size="16">600</text>
+  <text x="370" y="888" class="m bad" font-size="16">600</text>
+  <text x="620" y="888" class="m ok" font-size="16">60 / 60</text>
+  <text x="58" y="940" class="t dim" font-size="15">Split design = row writes / deleted versions per hour, the same at any cluster size.</text>
+  <g filter="url(#rough)"><rect x="810" y="740" width="750" height="214" rx="10" class="box" /></g>
+  <text x="828" y="772" class="t h accent" font-size="23">Why it's bad</text>
+  <text x="828" y="802" class="t" font-size="18"><tspan class="bad">✗</tspan> A Redshift UPDATE marks the old row deleted and inserts a new one</text>
+  <text x="828" y="829" class="t" font-size="18"><tspan class="bad">✗</tspan> On an ALL table that happens on every node</text>
+  <text x="828" y="856" class="t" font-size="18"><tspan class="bad">✗</tspan> Deleted versions pile up on every node until VACUUM</text>
+  <text x="828" y="883" class="t" font-size="18"><tspan class="ok">✓</tspan> Keep ALL for slow-changing attributes (name, segment, region)</text>
+  <text x="828" y="910" class="t" font-size="18"><tspan class="ok">✓</tspan> Move fast-changing columns to a narrow KEY or EVEN table</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift distribution styles · ALL anti-pattern 2/3 · frequently updated dimension</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

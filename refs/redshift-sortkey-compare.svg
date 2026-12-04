@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift sort keys compared: AUTO, COMPOUND, INTERLEAVED</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Which sort key?</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">AUTO, COMPOUND or INTERLEAVED</text>
+  <g filter="url(#rough)"><rect x="40" y="78" width="1520" height="520" rx="10" class="box" /></g>
+  <text x="58" y="110" class="t h accent" font-size="23">Comparison</text>
+  <g filter="url(#rough)"><rect x="386" y="124" width="376" height="462" rx="8" class="hl" /></g>
+  <text x="400" y="150" class="t h" font-size="21">AUTO</text>
+  <text x="756" y="150" class="t warn" font-size="17" text-anchor="end">★ AWS recommends</text>
+  <text x="790" y="150" class="t h" font-size="21">COMPOUND</text>
+  <text x="1180" y="150" class="t h" font-size="21">INTERLEAVED</text>
+  <text x="58" y="190" class="t dim" font-size="18">Who picks the key</text>
+  <text x="400" y="190" class="t" font-size="18">Redshift, from your queries</text>
+  <text x="790" y="190" class="t" font-size="18">you</text>
+  <text x="1180" y="190" class="t" font-size="18">you</text>
+  <text x="58" y="230" class="t dim" font-size="18">Filters it serves best</text>
+  <text x="400" y="230" class="t" font-size="18">filters repeated in your workload</text>
+  <text x="790" y="230" class="t" font-size="18">the leading column (a prefix)</text>
+  <text x="1180" y="230" class="t" font-size="18">any sort column, any subset</text>
+  <text x="58" y="270" class="t dim" font-size="18">Max sort columns</text>
+  <text x="400" y="270" class="t" font-size="18">Redshift decides</text>
+  <text x="790" y="270" class="m" font-size="18">400</text>
+  <text x="1180" y="270" class="m" font-size="18">8</text>
+  <text x="58" y="310" class="t dim" font-size="18">Load and VACUUM cost</text>
+  <text x="400" y="310" class="t" font-size="18">follows the key Redshift picks</text>
+  <text x="790" y="310" class="t ok" font-size="18">✓ lower than INTERLEAVED</text>
+  <text x="1180" y="310" class="t bad" font-size="18">✗ higher; VACUUM REINDEX</text>
+  <text x="58" y="350" class="t dim" font-size="18">Date or timestamp column</text>
+  <text x="400" y="350" class="t dim" font-size="18">Redshift decides</text>
+  <text x="790" y="350" class="t ok" font-size="18">✓ good leading column</text>
+  <text x="1180" y="350" class="t bad" font-size="18">✗ don't use</text>
+  <text x="58" y="390" class="t dim" font-size="18">Regular INSERT/UPDATE/DELETE</text>
+  <text x="400" y="390" class="t dim" font-size="18">Redshift decides</text>
+  <text x="790" y="390" class="t ok" font-size="18">✓ recommended</text>
+  <text x="1180" y="390" class="t warn" font-size="18">! unsorted rows hurt more</text>
+  <text x="58" y="430" class="t dim" font-size="18">Your upkeep</text>
+  <text x="400" y="430" class="t" font-size="18">none for the key</text>
+  <text x="790" y="430" class="t" font-size="18">choose the key and revisit</text>
+  <text x="1180" y="430" class="t" font-size="18">REINDEX, watch skew</text>
+  <text x="58" y="470" class="t dim" font-size="18">Change it later</text>
+  <text x="400" y="470" class="t" font-size="18">setting a key ends AUTO</text>
+  <text x="790" y="470" class="t warn" font-size="18">! can't become INTERLEAVED</text>
+  <text x="1180" y="470" class="t" font-size="18">can become COMPOUND or none</text>
+  <text x="58" y="510" class="t dim" font-size="18">Moving to Serverless</text>
+  <text x="400" y="510" class="t dim" font-size="18">–</text>
+  <text x="790" y="510" class="t dim" font-size="18">–</text>
+  <text x="1180" y="510" class="t warn" font-size="18">! with DISTKEY → COMPOUND</text>
+  <text x="58" y="550" class="t dim" font-size="18">Q1 / Q2 / Q3 blocks (2/5, 3/5)</text>
+  <text x="400" y="550" class="t dim" font-size="18">depends on the key</text>
+  <text x="790" y="550" class="m" font-size="18">1 / 4 / 1</text>
+  <text x="1180" y="550" class="m" font-size="18">2 / 2 / 1</text>
+  <g filter="url(#rough)"><rect x="40" y="616" width="1000" height="334" rx="10" class="box" /></g>
+  <text x="58" y="648" class="t h accent" font-size="23">Scenarios (guidance)</text>
+  <text x="58" y="678" class="t" font-size="20"><tspan class="accent">→</tspan> New table, queries not known yet: AUTO</text>
+  <text x="58" y="722" class="t" font-size="20"><tspan class="accent">→</tspan> Dashboards on recent data, daily loads: COMPOUND (order_date, ...)</text>
+  <text x="58" y="766" class="t" font-size="20"><tspan class="accent">→</tspan> Ad hoc filters on customer, product or region, few loads: INTERLEAVED</text>
+  <text x="58" y="810" class="t" font-size="20"><tspan class="accent">→</tspan> Large join on one column: COMPOUND on it, also the DISTKEY</text>
+  <text x="58" y="854" class="t" font-size="20"><tspan class="accent">→</tspan> Fact table with frequent updates: AUTO or COMPOUND</text>
+  <g filter="url(#rough)"><rect x="1060" y="616" width="500" height="334" rx="10" class="box" /></g>
+  <text x="1078" y="648" class="t h accent" font-size="23">Check a table</text>
+  <text x="1078" y="700" class="m" font-size="15">svv_table_info</text>
+  <text x="1078" y="728" class="t dim" font-size="18">sortkey1, unsorted, vacuum_sort_benefit</text>
+  <text x="1078" y="772" class="m" font-size="15">svv_interleaved_columns</text>
+  <text x="1078" y="800" class="t dim" font-size="18">interleaved skew, last reindex</text>
+  <text x="1078" y="844" class="m" font-size="15">svv_alter_table_recommendations</text>
+  <text x="1078" y="872" class="t dim" font-size="18">sort key advice</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift sort keys · 5/5 which sort key</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Redshift data sharing monthly cost example, Singapore on-demand prices</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data sharing: what it costs</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">Singapore on-demand, price list 2026-11-25 · will change</text>
+  <g filter="url(#rough)"><rect x="40" y="80" width="560" height="250" rx="10" class="box" /></g>
+  <text x="58" y="112" class="t h accent" font-size="23">① Unit prices (ap-southeast-1)</text>
+  <text x="58" y="142" class="t dim" font-size="18">Item</text>
+  <text x="440" y="142" class="t dim" font-size="18">USD</text>
+  <text x="58" y="172" class="t" font-size="18">rg.large node-hour</text>
+  <text x="440" y="172" class="m" font-size="18">0.4564</text>
+  <text x="58" y="204" class="t" font-size="18">Serverless RPU-hour</text>
+  <text x="440" y="204" class="m" font-size="18">0.45</text>
+  <text x="58" y="236" class="t" font-size="18">Managed storage GB-month</text>
+  <text x="440" y="236" class="m" font-size="18">0.0261</text>
+  <text x="58" y="268" class="t" font-size="18">Datashare transfer, same Region</text>
+  <text x="440" y="268" class="m" font-size="18">0</text>
+  <text x="58" y="316" class="t dim" font-size="15">Serverless: per second, 60 s minimum</text>
+  <g filter="url(#rough)"><rect x="620" y="80" width="940" height="250" rx="10" class="box" /></g>
+  <text x="638" y="112" class="t h accent" font-size="23">② One month, sales_share</text>
+  <text x="638" y="142" class="t dim" font-size="17">Warehouse</text>
+  <text x="770" y="142" class="t dim" font-size="17">Pays for</text>
+  <text x="1080" y="142" class="t dim" font-size="17">Math</text>
+  <text x="1440" y="142" class="t dim" font-size="17">USD</text>
+  <text x="638" y="172" class="t" font-size="17">etl-wh</text>
+  <text x="770" y="172" class="t" font-size="17">storage, once</text>
+  <text x="1080" y="172" class="m" font-size="17">500 GB × 0.0261</text>
+  <text x="1440" y="172" class="m" font-size="17">13.05</text>
+  <text x="638" y="204" class="t" font-size="17">bi-wh</text>
+  <text x="770" y="204" class="t" font-size="17">2 × rg.large, always on</text>
+  <text x="1080" y="204" class="m" font-size="17">2 × 0.4564 × 730 h</text>
+  <text x="1440" y="204" class="m" font-size="17">666.34</text>
+  <text x="638" y="236" class="t" font-size="17">ds-wh</text>
+  <text x="770" y="236" class="t" font-size="17">8 RPU, active 60 h</text>
+  <text x="1080" y="236" class="m" font-size="17">8 × 0.45 × 60 h</text>
+  <text x="1440" y="236" class="m" font-size="17">216.00</text>
+  <text x="638" y="268" class="t h" font-size="17">total</text>
+  <text x="770" y="268" class="t dim" font-size="17">ETL compute not included</text>
+  <text x="1080" y="268" class="m" font-size="17"></text>
+  <text x="1440" y="268" class="m h" font-size="17">895.39</text>
+  <text x="638" y="316" class="t dim" font-size="15">Consumers store 0 GB of the shared data.</text>
+  <g filter="url(#rough)"><rect x="40" y="350" width="1520" height="300" rx="12" class="box" /></g>
+  <text x="58" y="384" class="t h accent" font-size="23">③ Consumer compute: always on vs pay when active</text>
+  <text x="58" y="442" class="t" font-size="19"><tspan class="h" fill="#fbbf24">bi-wh</tspan><tspan class="dim">  provisioned</tspan></text>
+  <rect x="300" y="420" width="1000" height="30" rx="4" class="cell" />
+  <rect x="300" y="420" width="1000" height="30" rx="4" fill="#fbbf24" fill-opacity="0.35"/>
+  <text x="1316" y="442" class="m" font-size="16">730 h → $666.34</text>
+  <text x="58" y="502" class="t" font-size="19"><tspan class="h" fill="#a78bfa">ds-wh</tspan><tspan class="dim">  Serverless</tspan></text>
+  <rect x="300" y="480" width="1000" height="30" rx="4" class="empty" />
+  <rect x="300" y="480" width="82.2" height="30" rx="4" fill="#a78bfa" fill-opacity="0.45"/>
+  <text x="1316" y="502" class="m" font-size="16">60 h → $216.00</text>
+  <text x="394.2" y="502" class="t dim" font-size="15">billed only while queries run</text>
+  <text x="58" y="560" class="t" font-size="19"><tspan class="accent">→</tspan> Same monthly cost at 185 active hours of 8 RPU ($666.34 ÷ (8 × 0.45))</text>
+  <text x="58" y="594" class="t" font-size="18"><tspan class="warn">!</tspan> Cost math only, not a performance match. Serverless can scale above 8 RPU and cost more.</text>
+  <text x="58" y="626" class="t" font-size="18"><tspan class="dim">•</tspan> A paused cluster stops node-hour billing.</text>
+  <g filter="url(#rough)"><rect x="40" y="674" width="1520" height="160" rx="10" class="box" /></g>
+  <text x="58" y="706" class="t h accent" font-size="23">④ Key points</text>
+  <text x="58" y="736" class="t" font-size="18"><tspan class="ok">✓</tspan> Sharing instead of copying saves 1,000 GB of storage ($26.10 a month here) and the ETL to keep copies in sync</text>
+  <text x="58" y="770" class="t" font-size="18"><tspan class="ok">✓</tspan> The producer pays storage once; each consumer pays only its own compute</text>
+  <text x="58" y="804" class="t" font-size="18"><tspan class="dim">•</tspan> 500 GB, 8 RPU and 60 h are illustrative. Check current prices before you estimate.</text>
+  <line x1="40" y1="868" x2="1560" y2="868" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="890" class="t dim" font-size="19">Amazon Redshift data sharing · 5/5 pricing · prices as of 2026-11-25</text>
+  <text x="1560" y="890" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

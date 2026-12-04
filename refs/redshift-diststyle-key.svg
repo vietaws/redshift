@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift DISTSTYLE KEY: co-located join</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">DISTSTYLE KEY</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">rows with the same key value land on the same slice</text>
+  <g filter="url(#rough)"><rect x="40" y="78" width="1520" height="76" rx="10" class="box" /></g>
+  <text x="58" y="104" class="t h accent" font-size="24">① Sample query</text>
+  <text x="58" y="138" class="m" font-size="16">SELECT c.name, SUM(o.amount) AS total FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY total DESC;</text>
+  <g filter="url(#rough)"><rect x="40" y="175" width="400" height="480" rx="12" class="sec" /></g>
+  <text x="60" y="207" class="t h accent" font-size="26">③ Sample data</text>
+  <text x="60" y="242" class="t h" font-size="23">customers</text>
+  <text x="420" y="242" class="t h" font-size="20" text-anchor="end"><tspan fill="#a78bfa">KEY(customer_id)</tspan></text>
+  <text x="70" y="268" class="t dim" font-size="18">customer_id    name     hash → slice</text>
+  <rect x="70" y="279" width="14" height="14" rx="3" fill="#2dd4bf"/>
+  <text x="94" y="292" class="m" font-size="17">C1</text>
+  <text x="190" y="292" class="t" font-size="21">Viet</text>
+  <text x="340" y="292" class="m" font-size="17">S2</text>
+  <rect x="70" y="303" width="14" height="14" rx="3" fill="#fbbf24"/>
+  <text x="94" y="316" class="m" font-size="17">C2</text>
+  <text x="190" y="316" class="t" font-size="21">Nam</text>
+  <text x="340" y="316" class="m" font-size="17">S0</text>
+  <rect x="70" y="327" width="14" height="14" rx="3" fill="#a78bfa"/>
+  <text x="94" y="340" class="m" font-size="17">C3</text>
+  <text x="190" y="340" class="t" font-size="21">Khoa</text>
+  <text x="340" y="340" class="m" font-size="17">S3</text>
+  <rect x="70" y="351" width="14" height="14" rx="3" fill="#f472b6"/>
+  <text x="94" y="364" class="m" font-size="17">C4</text>
+  <text x="190" y="364" class="t" font-size="21">Thu</text>
+  <text x="340" y="364" class="m" font-size="17">S1</text>
+  <text x="60" y="406" class="t h" font-size="23">orders</text>
+  <text x="420" y="406" class="t h" font-size="20" text-anchor="end"><tspan fill="#a78bfa">KEY(customer_id)</tspan></text>
+  <text x="70" y="432" class="t dim" font-size="18">order   customer   amount   → slice</text>
+  <text x="70" y="456" class="m" font-size="16">101</text>
+  <rect x="140" y="444" width="12" height="12" rx="3" fill="#2dd4bf"/>
+  <text x="160" y="456" class="m" font-size="16">C1</text>
+  <text x="240" y="456" class="m" font-size="16">$120</text>
+  <text x="340" y="456" class="m" font-size="16">S2</text>
+  <text x="70" y="476" class="m" font-size="16">102</text>
+  <rect x="140" y="464" width="12" height="12" rx="3" fill="#fbbf24"/>
+  <text x="160" y="476" class="m" font-size="16">C2</text>
+  <text x="240" y="476" class="m" font-size="16">$80</text>
+  <text x="340" y="476" class="m" font-size="16">S0</text>
+  <text x="70" y="496" class="m" font-size="16">103</text>
+  <rect x="140" y="484" width="12" height="12" rx="3" fill="#2dd4bf"/>
+  <text x="160" y="496" class="m" font-size="16">C1</text>
+  <text x="240" y="496" class="m" font-size="16">$45</text>
+  <text x="340" y="496" class="m" font-size="16">S2</text>
+  <text x="70" y="516" class="m" font-size="16">104</text>
+  <rect x="140" y="504" width="12" height="12" rx="3" fill="#a78bfa"/>
+  <text x="160" y="516" class="m" font-size="16">C3</text>
+  <text x="240" y="516" class="m" font-size="16">$200</text>
+  <text x="340" y="516" class="m" font-size="16">S3</text>
+  <text x="70" y="536" class="m" font-size="16">105</text>
+  <rect x="140" y="524" width="12" height="12" rx="3" fill="#f472b6"/>
+  <text x="160" y="536" class="m" font-size="16">C4</text>
+  <text x="240" y="536" class="m" font-size="16">$60</text>
+  <text x="340" y="536" class="m" font-size="16">S1</text>
+  <text x="70" y="556" class="m" font-size="16">106</text>
+  <rect x="140" y="544" width="12" height="12" rx="3" fill="#fbbf24"/>
+  <text x="160" y="556" class="m" font-size="16">C2</text>
+  <text x="240" y="556" class="m" font-size="16">$150</text>
+  <text x="340" y="556" class="m" font-size="16">S0</text>
+  <text x="70" y="576" class="m" font-size="16">107</text>
+  <rect x="140" y="564" width="12" height="12" rx="3" fill="#a78bfa"/>
+  <text x="160" y="576" class="m" font-size="16">C3</text>
+  <text x="240" y="576" class="m" font-size="16">$90</text>
+  <text x="340" y="576" class="m" font-size="16">S3</text>
+  <text x="70" y="596" class="m" font-size="16">108</text>
+  <rect x="140" y="584" width="12" height="12" rx="3" fill="#2dd4bf"/>
+  <text x="160" y="596" class="m" font-size="16">C1</text>
+  <text x="240" y="596" class="m" font-size="16">$30</text>
+  <text x="340" y="596" class="m" font-size="16">S2</text>
+  <text x="70" y="616" class="m" font-size="16">109</text>
+  <rect x="140" y="604" width="12" height="12" rx="3" fill="#fbbf24"/>
+  <text x="160" y="616" class="m" font-size="16">C2</text>
+  <text x="240" y="616" class="m" font-size="16">$70</text>
+  <text x="340" y="616" class="m" font-size="16">S0</text>
+  <text x="70" y="636" class="m" font-size="16">110</text>
+  <rect x="140" y="624" width="12" height="12" rx="3" fill="#f472b6"/>
+  <text x="160" y="636" class="m" font-size="16">C4</text>
+  <text x="240" y="636" class="m" font-size="16">$40</text>
+  <text x="340" y="636" class="m" font-size="16">S1</text>
+  <g filter="url(#rough)"><rect x="460" y="175" width="800" height="480" rx="12" class="sec" /></g>
+  <text x="480" y="207" class="t h accent" font-size="24">② Cluster: 2 nodes × 2 slices</text>
+  <g filter="url(#rough)"><rect x="1080" y="186" width="160" height="34" rx="8" class="box" /></g>
+  <text x="1160" y="210" class="t" font-size="19" text-anchor="middle">Leader node</text>
+  <g filter="url(#rough)"><rect x="475" y="235" width="380" height="381" rx="10" class="card" /></g>
+  <text x="487" y="260" class="t h" font-size="23">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="485.0" y="271" width="175.0" height="335" rx="7" class="cell" /></g>
+  <text x="495.0" y="293" class="t h" font-size="21">Slice 0</text>
+  <text x="495.0" y="317" class="t dim" font-size="15">hash(C2) → Slice 0</text>
+  <text x="495.0" y="347" class="t dim" font-size="16">customers</text>
+  <rect x="497.0" y="359" width="13" height="13" rx="3" fill="#fbbf24"/>
+  <text x="517.0" y="371" class="t" font-size="19">C2 Nam</text>
+  <text x="495.0" y="405" class="t dim" font-size="16">orders</text>
+  <text x="495.0" y="429" class="m" font-size="15">102 <tspan fill="#fbbf24">C2</tspan> $80 <tspan class="ok">✓</tspan></text>
+  <text x="495.0" y="451" class="m" font-size="15">106 <tspan fill="#fbbf24">C2</tspan> $150 <tspan class="ok">✓</tspan></text>
+  <text x="495.0" y="473" class="m" font-size="15">109 <tspan fill="#fbbf24">C2</tspan> $70 <tspan class="ok">✓</tspan></text>
+  <text x="495.0" y="589" class="t dim" font-size="15">3 orders, all C2</text>
+  <g filter="url(#rough)"><rect x="670.0" y="271" width="175.0" height="335" rx="7" class="cell" /></g>
+  <text x="680.0" y="293" class="t h" font-size="21">Slice 1</text>
+  <text x="680.0" y="317" class="t dim" font-size="15">hash(C4) → Slice 1</text>
+  <text x="680.0" y="347" class="t dim" font-size="16">customers</text>
+  <rect x="682.0" y="359" width="13" height="13" rx="3" fill="#f472b6"/>
+  <text x="702.0" y="371" class="t" font-size="19">C4 Thu</text>
+  <text x="680.0" y="405" class="t dim" font-size="16">orders</text>
+  <text x="680.0" y="429" class="m" font-size="15">105 <tspan fill="#f472b6">C4</tspan> $60 <tspan class="ok">✓</tspan></text>
+  <text x="680.0" y="451" class="m" font-size="15">110 <tspan fill="#f472b6">C4</tspan> $40 <tspan class="ok">✓</tspan></text>
+  <text x="680.0" y="589" class="t dim" font-size="15">2 orders, all C4</text>
+  <g filter="url(#rough)"><rect x="870" y="235" width="380" height="381" rx="10" class="card" /></g>
+  <text x="882" y="260" class="t h" font-size="23">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="880.0" y="271" width="175.0" height="335" rx="7" class="cell" /></g>
+  <text x="890.0" y="293" class="t h" font-size="21">Slice 2</text>
+  <text x="890.0" y="317" class="t dim" font-size="15">hash(C1) → Slice 2</text>
+  <text x="890.0" y="347" class="t dim" font-size="16">customers</text>
+  <rect x="892.0" y="359" width="13" height="13" rx="3" fill="#2dd4bf"/>
+  <text x="912.0" y="371" class="t" font-size="19">C1 Viet</text>
+  <text x="890.0" y="405" class="t dim" font-size="16">orders</text>
+  <text x="890.0" y="429" class="m" font-size="15">101 <tspan fill="#2dd4bf">C1</tspan> $120 <tspan class="ok">✓</tspan></text>
+  <text x="890.0" y="451" class="m" font-size="15">103 <tspan fill="#2dd4bf">C1</tspan> $45 <tspan class="ok">✓</tspan></text>
+  <text x="890.0" y="473" class="m" font-size="15">108 <tspan fill="#2dd4bf">C1</tspan> $30 <tspan class="ok">✓</tspan></text>
+  <text x="890.0" y="589" class="t dim" font-size="15">3 orders, all C1</text>
+  <g filter="url(#rough)"><rect x="1065.0" y="271" width="175.0" height="335" rx="7" class="cell" /></g>
+  <text x="1075.0" y="293" class="t h" font-size="21">Slice 3</text>
+  <text x="1075.0" y="317" class="t dim" font-size="15">hash(C3) → Slice 3</text>
+  <text x="1075.0" y="347" class="t dim" font-size="16">customers</text>
+  <rect x="1077.0" y="359" width="13" height="13" rx="3" fill="#a78bfa"/>
+  <text x="1097.0" y="371" class="t" font-size="19">C3 Khoa</text>
+  <text x="1075.0" y="405" class="t dim" font-size="16">orders</text>
+  <text x="1075.0" y="429" class="m" font-size="15">104 <tspan fill="#a78bfa">C3</tspan> $200 <tspan class="ok">✓</tspan></text>
+  <text x="1075.0" y="451" class="m" font-size="15">107 <tspan fill="#a78bfa">C3</tspan> $90 <tspan class="ok">✓</tspan></text>
+  <text x="1075.0" y="589" class="t dim" font-size="15">2 orders, all C3</text>
+  <text x="492" y="640" class="t dim" font-size="17">each slice holds one customer and all of its orders</text>
+  <g filter="url(#rough)"><rect x="1280" y="175" width="280" height="480" rx="10" class="box" /></g>
+  <text x="1298" y="207" class="t h accent" font-size="23">Key points</text>
+  <text x="1298" y="237" class="t" font-size="18"><tspan class="ok">✓</tspan> Same key value →</text>
+  <text x="1318" y="264" class="t" font-size="18">same slice, every time</text>
+  <text x="1298" y="291" class="t" font-size="18"><tspan class="ok">✓</tspan> Both tables keyed on</text>
+  <text x="1318" y="318" class="t" font-size="18">the join column: join</text>
+  <text x="1318" y="345" class="t" font-size="18">runs locally</text>
+  <text x="1318" y="372" class="t" font-size="18">(DS_DIST_NONE)</text>
+  <text x="1298" y="399" class="t" font-size="18"><tspan class="ok">✓</tspan> GROUP BY the key</text>
+  <text x="1318" y="426" class="t" font-size="18">finishes on one slice</text>
+  <text x="1298" y="453" class="t" font-size="18"><tspan class="bad">✗</tspan> One DISTKEY column</text>
+  <text x="1318" y="480" class="t" font-size="18">per table</text>
+  <text x="1298" y="507" class="t" font-size="18"><tspan class="bad">✗</tspan> Few or skewed values</text>
+  <text x="1318" y="534" class="t" font-size="18">overload one slice</text>
+  <text x="1298" y="561" class="t" font-size="18"><tspan class="accent">→</tspan> Pick a high-cardinality</text>
+  <text x="1318" y="588" class="t" font-size="18">column of your big join</text>
+  <g filter="url(#rough)"><rect x="40" y="672" width="1000" height="282" rx="10" class="box" /></g>
+  <text x="58" y="704" class="t h accent" font-size="23">Join check: where is each order's customer?</text>
+  <text x="60" y="746" class="t" font-size="21"><tspan class="ok">✓</tspan> same slice (10 of 10): 101, 102, 103, 104, 105, 106, 107, 108, 109, 110</text>
+  <text x="60" y="780" class="t" font-size="21"><tspan class="ok">✓</tspan> no order needs a row from another slice or node</text>
+  <text x="60" y="814" class="t" font-size="20">EXPLAIN shows <tspan class="ok">XN Hash Join DS_DIST_NONE</tspan></text>
+  <text x="60" y="864" class="t" font-size="20">KEY does once, at load time, what EVEN's DS_DIST_BOTH redoes on every query:</text>
+  <text x="60" y="894" class="t accent" font-size="20">rows are hashed on customer_id when they are written, so the join finds them in place.</text>
+  <g filter="url(#rough)"><rect x="1060" y="672" width="500" height="282" rx="10" class="box" /></g>
+  <text x="1078" y="704" class="t h accent" font-size="23">Storage and balance</text>
+  <text x="1078" y="734" class="t" font-size="19"><tspan class="ok">✓</tspan> customers: 4 rows → 4 stored</text>
+  <text x="1078" y="764" class="t" font-size="19"><tspan class="ok">✓</tspan> orders: 10 rows → 10 stored</text>
+  <text x="1078" y="794" class="t" font-size="19"><tspan class="dim">•</tspan> orders per slice: 3 / 2 / 3 / 2</text>
+  <text x="1078" y="824" class="t" font-size="19"><tspan class="dim">•</tspan> skew_rows = 3 / 2 = 1.50</text>
+  <text x="1078" y="854" class="t" font-size="19"><tspan class="warn">!</tspan> balance follows the data: a customer</text>
+  <text x="1098" y="884" class="t" font-size="19">with many orders makes its slice bigger</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift distribution styles · 3/4 KEY · provisioned &amp; serverless</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

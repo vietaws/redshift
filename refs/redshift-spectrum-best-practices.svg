@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data lake queries 4/4: best practices vs anti-patterns</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data lake queries 4/4 · do and don't</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">same query on 1 TB of order history</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="78" rx="10" class="box" /></g>
+  <text x="58" y="104" class="m" font-size="15">SELECT product_id, SUM(amount) FROM lake.order_lines WHERE order_month = '2026-11' GROUP BY 1;</text>
+  <text x="58" y="132" class="t dim" font-size="17">order_lines: 20 columns, 60 months of history, 1 TB as plain CSV</text>
+  <g filter="url(#rough)"><rect x="40" y="166" width="750" height="470" rx="12" class="badp" /></g>
+  <text x="58" y="200" class="t h" font-size="25"><tspan class="bad">✗</tspan> Anti-patterns</text>
+  <text x="58" y="226" class="m" font-size="14">STORED AS TEXTFILE LOCATION 's3://retail-lake/raw/';</text>
+  <text x="58" y="274" class="t h bad" font-size="21">scans 1 TB per run → USD 5.00 on RA3</text>
+  <text x="58" y="316" class="t" font-size="19"><tspan class="bad">✗</tspan> Text files (CSV, JSON): every column is read</text>
+  <text x="58" y="354" class="t" font-size="19"><tspan class="bad">✗</tspan> No partitions, or filters that skip them</text>
+  <text x="58" y="392" class="t" font-size="19"><tspan class="bad">✗</tspan> Many small files (&lt; 64 MB) or uneven sizes</text>
+  <text x="58" y="430" class="t" font-size="19"><tspan class="bad">✗</tspan> SELECT * ; DISTINCT and ORDER BY on raw rows</text>
+  <text x="58" y="468" class="t" font-size="19"><tspan class="bad">✗</tspan> Small dimensions kept in S3, joined again and again</text>
+  <text x="58" y="506" class="t" font-size="19"><tspan class="bad">✗</tspan> No numRows or column statistics on lake tables</text>
+  <text x="58" y="544" class="t" font-size="19"><tspan class="bad">✗</tspan> No scan guardrail (usage limit, Max RPU-hours)</text>
+  <text x="58" y="582" class="t" font-size="19"><tspan class="bad">✗</tspan> RA3 cluster pointed at a bucket in another Region</text>
+  <g filter="url(#rough)"><rect x="810" y="166" width="750" height="470" rx="12" class="goodp" /></g>
+  <text x="828" y="200" class="t h" font-size="25"><tspan class="ok">✓</tspan> Best practices</text>
+  <text x="828" y="226" class="m" font-size="14">STORED AS PARQUET PARTITIONED BY (order_month) ...</text>
+  <text x="828" y="274" class="t h ok" font-size="21">scans 0.43 GB per run → USD 0.002 on RA3</text>
+  <text x="828" y="316" class="t" font-size="19"><tspan class="ok">✓</tspan> Parquet or ORC, compressed: reads only used columns</text>
+  <text x="828" y="354" class="t" font-size="19"><tspan class="ok">✓</tspan> Partition on the common filter; check SVL_S3PARTITION</text>
+  <text x="828" y="392" class="t" font-size="19"><tspan class="ok">✓</tspan> Files larger than 64 MB, of similar size</text>
+  <text x="828" y="430" class="t" font-size="19"><tspan class="ok">✓</tspan> Select few columns; filters and GROUP BY push down</text>
+  <text x="828" y="468" class="t" font-size="19"><tspan class="ok">✓</tspan> Large facts in S3, small dimensions in Redshift</text>
+  <text x="828" y="506" class="t" font-size="19"><tspan class="ok">✓</tspan> Set numRows, or Glue column statistics</text>
+  <text x="828" y="544" class="t" font-size="19"><tspan class="ok">✓</tspan> RA3: usage limit on TB scanned; Serverless: Max RPU-h</text>
+  <text x="828" y="582" class="t" font-size="19"><tspan class="ok">✓</tspan> Repeated lake query: materialized view, refreshed</text>
+  <g filter="url(#rough)"><rect x="40" y="652" width="860" height="302" rx="10" class="box" /></g>
+  <text x="58" y="684" class="t h accent" font-size="23">Cost on RA3 + Spectrum (USD 5 / TB)</text>
+  <text x="58" y="714" class="t dim" font-size="17">Layout of the 1 TB</text>
+  <text x="420" y="714" class="t dim" font-size="17">Scanned</text>
+  <text x="570" y="714" class="t dim" font-size="17">Per run</text>
+  <text x="720" y="714" class="t dim" font-size="17">100 runs/day × 30</text>
+  <text x="58" y="744" class="t" font-size="17">CSV, no partitions</text>
+  <text x="420" y="744" class="m" font-size="17">1 TB</text>
+  <text x="570" y="744" class="m" font-size="17">5.00</text>
+  <text x="720" y="744" class="m bad" font-size="17">15,000.00</text>
+  <text x="58" y="780" class="t" font-size="17">GZIP CSV (4:1)</text>
+  <text x="420" y="780" class="m" font-size="17">0.25 TB</text>
+  <text x="570" y="780" class="m" font-size="17">1.25</text>
+  <text x="720" y="780" class="m bad" font-size="17">3,750.00</text>
+  <text x="58" y="816" class="t" font-size="17">Parquet, all partitions, 2 columns</text>
+  <text x="420" y="816" class="m" font-size="17">25.6 GB</text>
+  <text x="570" y="816" class="m" font-size="17">0.125</text>
+  <text x="720" y="816" class="m warn" font-size="17">375.01</text>
+  <text x="58" y="852" class="t" font-size="17">Parquet, 1 partition, 2 columns</text>
+  <text x="420" y="852" class="m" font-size="17">0.43 GB</text>
+  <text x="570" y="852" class="m" font-size="17">0.002</text>
+  <text x="720" y="852" class="m ok" font-size="17">6.25</text>
+  <text x="58" y="940" class="t dim" font-size="15">Illustrative: 4:1 compression, 20 columns, 60 partitions. RG / Serverless: no per-TB fee, less scan work.</text>
+  <g filter="url(#rough)"><rect x="920" y="652" width="640" height="296" rx="10" class="box" /></g>
+  <text x="938" y="678" class="t h accent" font-size="22">How to check</text>
+  <text x="938" y="710" class="m" font-size="14">-- bytes scanned per query (provisioned)</text>
+  <text x="938" y="734" class="m" font-size="14">SELECT query, s3_scanned_bytes</text>
+  <text x="938" y="758" class="m" font-size="14">FROM svl_s3query_summary;</text>
+  <text x="938" y="782" class="m" font-size="14">-- partitions pruned (SYS view)</text>
+  <text x="938" y="806" class="m" font-size="14">SELECT total_partitions, qualified_partitions</text>
+  <text x="938" y="830" class="m" font-size="14">FROM sys_external_query_detail;</text>
+  <text x="938" y="854" class="m" font-size="14">aws redshift create-usage-limit</text>
+  <text x="938" y="878" class="m" font-size="14">  --cluster-identifier rs-ra3 --feature-type</text>
+  <text x="938" y="902" class="m" font-size="14">  spectrum --limit-type data-scanned --amount 1</text>
+  <text x="938" y="926" class="m" font-size="14">  --period daily --breach-action emit-metric</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data lake queries · 4/4 best practices vs anti-patterns</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

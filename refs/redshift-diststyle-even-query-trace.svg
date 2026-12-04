@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift DISTSTYLE EVEN: query trace, DS_BCAST_INNER vs DS_DIST_BOTH</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">DISTSTYLE EVEN · query trace</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">same query, two ways the planner can move data</text>
+  <g filter="url(#rough)"><rect x="40" y="72" width="1520" height="64" rx="10" class="box" /></g>
+  <text x="58" y="96" class="t h accent" font-size="22">Sample query</text>
+  <text x="58" y="122" class="m" font-size="16">SELECT c.name, SUM(o.amount) AS total FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY total DESC;</text>
+  <g filter="url(#rough)"><rect x="40" y="150" width="750" height="612" rx="12" class="box" /></g>
+  <text x="58" y="184" class="t h" font-size="25">A · DS_BCAST_INNER</text>
+  <text x="58" y="210" class="m" font-size="14">XN Hash Join DS_BCAST_INNER (Hash Cond: o.customer_id = c.customer_id)</text>
+  <text x="58" y="238" class="t dim" font-size="17">customers is small: send a full copy to every node, then join locally</text>
+  <g filter="url(#rough)"><rect x="52" y="252" width="352" height="336" rx="10" class="card" /></g>
+  <text x="64" y="277" class="t h" font-size="21">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="62.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="72.0" y="310" class="t h" font-size="18">Slice 0</text>
+  <text x="72.0" y="332" class="t dim" font-size="13">customers (broadcast)</text>
+  <rect x="71.0" y="340" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="87.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="107.0" y="340" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="123.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="143.0" y="340" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="159.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="179.0" y="340" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="195.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="72.0" y="392" class="t dim" font-size="14">orders (stay) → join</text>
+  <text x="72.0" y="414" class="m" font-size="13">101 <tspan fill="#2dd4bf">Viet</tspan> $120</text>
+  <text x="72.0" y="435" class="m" font-size="13">105 <tspan fill="#f472b6">Thu</tspan> $60</text>
+  <text x="72.0" y="456" class="m" font-size="13">109 <tspan fill="#fbbf24">Nam</tspan> $70</text>
+  <text x="72.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="72.0" y="532" class="t" font-size="15"><tspan fill="#2dd4bf">Viet 120</tspan> · <tspan fill="#f472b6">Thu 60</tspan></text>
+  <text x="72.0" y="553" class="t" font-size="15"><tspan fill="#fbbf24">Nam 70</tspan></text>
+  <g filter="url(#rough)"><rect x="233.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="243.0" y="310" class="t h" font-size="18">Slice 1</text>
+  <text x="243.0" y="332" class="t dim" font-size="13">customers (broadcast)</text>
+  <rect x="242.0" y="340" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="258.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="278.0" y="340" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="294.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="314.0" y="340" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="330.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="350.0" y="340" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="366.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="243.0" y="392" class="t dim" font-size="14">orders (stay) → join</text>
+  <text x="243.0" y="414" class="m" font-size="13">102 <tspan fill="#fbbf24">Nam</tspan> $80</text>
+  <text x="243.0" y="435" class="m" font-size="13">106 <tspan fill="#fbbf24">Nam</tspan> $150</text>
+  <text x="243.0" y="456" class="m" font-size="13">110 <tspan fill="#f472b6">Thu</tspan> $40</text>
+  <text x="243.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="243.0" y="532" class="t" font-size="15"><tspan fill="#fbbf24">Nam 230</tspan> · <tspan fill="#f472b6">Thu 40</tspan></text>
+  <g filter="url(#rough)"><rect x="418" y="252" width="352" height="336" rx="10" class="card" /></g>
+  <text x="430" y="277" class="t h" font-size="21">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="428.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="438.0" y="310" class="t h" font-size="18">Slice 2</text>
+  <text x="438.0" y="332" class="t dim" font-size="13">customers (broadcast)</text>
+  <rect x="437.0" y="340" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="453.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="473.0" y="340" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="489.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="509.0" y="340" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="525.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="545.0" y="340" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="561.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="438.0" y="392" class="t dim" font-size="14">orders (stay) → join</text>
+  <text x="438.0" y="414" class="m" font-size="13">103 <tspan fill="#2dd4bf">Viet</tspan> $45</text>
+  <text x="438.0" y="435" class="m" font-size="13">107 <tspan fill="#a78bfa">Khoa</tspan> $90</text>
+  <text x="438.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="438.0" y="532" class="t" font-size="15"><tspan fill="#2dd4bf">Viet 45</tspan> · <tspan fill="#a78bfa">Khoa 90</tspan></text>
+  <g filter="url(#rough)"><rect x="599.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="609.0" y="310" class="t h" font-size="18">Slice 3</text>
+  <text x="609.0" y="332" class="t dim" font-size="13">customers (broadcast)</text>
+  <rect x="608.0" y="340" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="624.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <rect x="644.0" y="340" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="660.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <rect x="680.0" y="340" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="696.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <rect x="716.0" y="340" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="732.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="609.0" y="392" class="t dim" font-size="14">orders (stay) → join</text>
+  <text x="609.0" y="414" class="m" font-size="13">104 <tspan fill="#a78bfa">Khoa</tspan> $200</text>
+  <text x="609.0" y="435" class="m" font-size="13">108 <tspan fill="#2dd4bf">Viet</tspan> $30</text>
+  <text x="609.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="609.0" y="532" class="t" font-size="15"><tspan fill="#a78bfa">Khoa 200</tspan> · <tspan fill="#2dd4bf">Viet 30</tspan></text>
+  <text x="58" y="628" class="t" font-size="19">moved: 4 customer rows over the network (2 to each node)</text>
+  <text x="58" y="656" class="t" font-size="19">orders stay where EVEN put them</text>
+  <text x="58" y="690" class="t bad" font-size="19">cost grows with: customers size × number of nodes</text>
+  <text x="58" y="722" class="t dim" font-size="16">dashed chip = arrived over the network; the copy is rebuilt for every query</text>
+  <g filter="url(#rough)"><rect x="810" y="150" width="750" height="612" rx="12" class="box" /></g>
+  <text x="828" y="184" class="t h" font-size="25">B · DS_DIST_BOTH</text>
+  <text x="828" y="210" class="m" font-size="14">XN Hash Join DS_DIST_BOTH (Hash Cond: o.customer_id = c.customer_id)</text>
+  <text x="828" y="238" class="t dim" font-size="17">both tables are large: reshuffle both by hash(customer_id), then join locally</text>
+  <g filter="url(#rough)"><rect x="822" y="252" width="352" height="336" rx="10" class="card" /></g>
+  <text x="834" y="277" class="t h" font-size="21">Compute node 1</text>
+  <g filter="url(#rough)"><rect x="832.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="842.0" y="310" class="t h" font-size="18">Slice 0</text>
+  <text x="842.0" y="332" class="t dim" font-size="14">customers (by hash)</text>
+  <rect x="841.0" y="340" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="857.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">C2</text>
+  <text x="882.0" y="356" class="t bad" font-size="15">from S1</text>
+  <text x="842.0" y="392" class="t dim" font-size="14">orders (by hash)</text>
+  <text x="842.0" y="414" class="m" font-size="13">102 <tspan fill="#fbbf24">Nam</tspan> $80<tspan class="bad"> ← S1</tspan></text>
+  <text x="842.0" y="435" class="m" font-size="13">106 <tspan fill="#fbbf24">Nam</tspan> $150<tspan class="bad"> ← S1</tspan></text>
+  <text x="842.0" y="456" class="m" font-size="13">109 <tspan fill="#fbbf24">Nam</tspan> $70</text>
+  <text x="842.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="842.0" y="532" class="t" font-size="15"><tspan fill="#fbbf24">Nam 300</tspan></text>
+  <text x="842.0" y="553" class="t ok" font-size="14">(whole group here)</text>
+  <g filter="url(#rough)"><rect x="1003.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="1013.0" y="310" class="t h" font-size="18">Slice 1</text>
+  <text x="1013.0" y="332" class="t dim" font-size="14">customers (by hash)</text>
+  <rect x="1012.0" y="340" width="32" height="22" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="1028.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#f472b6">C4</text>
+  <text x="1053.0" y="356" class="t bad" font-size="15">from S3</text>
+  <text x="1013.0" y="392" class="t dim" font-size="14">orders (by hash)</text>
+  <text x="1013.0" y="414" class="m" font-size="13">105 <tspan fill="#f472b6">Thu</tspan> $60<tspan class="bad"> ← S0</tspan></text>
+  <text x="1013.0" y="435" class="m" font-size="13">110 <tspan fill="#f472b6">Thu</tspan> $40</text>
+  <text x="1013.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="1013.0" y="532" class="t" font-size="15"><tspan fill="#f472b6">Thu 100</tspan></text>
+  <text x="1013.0" y="553" class="t ok" font-size="14">(whole group here)</text>
+  <g filter="url(#rough)"><rect x="1188" y="252" width="352" height="336" rx="10" class="card" /></g>
+  <text x="1200" y="277" class="t h" font-size="21">Compute node 2</text>
+  <g filter="url(#rough)"><rect x="1198.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="1208.0" y="310" class="t h" font-size="18">Slice 2</text>
+  <text x="1208.0" y="332" class="t dim" font-size="14">customers (by hash)</text>
+  <rect x="1207.0" y="340" width="32" height="22" rx="4" fill="#2dd4bf" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="1223.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#2dd4bf">C1</text>
+  <text x="1248.0" y="356" class="t bad" font-size="15">from S0</text>
+  <text x="1208.0" y="392" class="t dim" font-size="14">orders (by hash)</text>
+  <text x="1208.0" y="414" class="m" font-size="13">101 <tspan fill="#2dd4bf">Viet</tspan> $120<tspan class="bad"> ← S0</tspan></text>
+  <text x="1208.0" y="435" class="m" font-size="13">103 <tspan fill="#2dd4bf">Viet</tspan> $45</text>
+  <text x="1208.0" y="456" class="m" font-size="13">108 <tspan fill="#2dd4bf">Viet</tspan> $30<tspan class="bad"> ← S3</tspan></text>
+  <text x="1208.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="1208.0" y="532" class="t" font-size="15"><tspan fill="#2dd4bf">Viet 195</tspan></text>
+  <text x="1208.0" y="553" class="t ok" font-size="14">(whole group here)</text>
+  <g filter="url(#rough)"><rect x="1369.0" y="288" width="161.0" height="290" rx="7" class="cell" /></g>
+  <text x="1379.0" y="310" class="t h" font-size="18">Slice 3</text>
+  <text x="1379.0" y="332" class="t dim" font-size="14">customers (by hash)</text>
+  <rect x="1378.0" y="340" width="32" height="22" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <text x="1394.0" y="356" class="m" font-size="12" text-anchor="middle" fill="#a78bfa">C3</text>
+  <text x="1419.0" y="356" class="t bad" font-size="15">from S2</text>
+  <text x="1379.0" y="392" class="t dim" font-size="14">orders (by hash)</text>
+  <text x="1379.0" y="414" class="m" font-size="13">104 <tspan fill="#a78bfa">Khoa</tspan> $200</text>
+  <text x="1379.0" y="435" class="m" font-size="13">107 <tspan fill="#a78bfa">Khoa</tspan> $90<tspan class="bad"> ← S2</tspan></text>
+  <text x="1379.0" y="510" class="t dim" font-size="14">partial SUM</text>
+  <text x="1379.0" y="532" class="t" font-size="15"><tspan fill="#a78bfa">Khoa 290</tspan></text>
+  <text x="1379.0" y="553" class="t ok" font-size="14">(whole group here)</text>
+  <text x="828" y="628" class="t" font-size="19">moved: 4 customers + 6 orders change slice (← = came from)</text>
+  <text x="828" y="656" class="t" font-size="19">each customer's rows now sit together on one slice</text>
+  <text x="828" y="690" class="t bad" font-size="19">cost grows with: size of both tables</text>
+  <text x="828" y="722" class="t dim" font-size="16">hash placement is illustrative; Redshift's hash function is internal</text>
+  <g filter="url(#rough)"><rect x="40" y="778" width="480" height="176" rx="10" class="box" /></g>
+  <text x="58" y="810" class="t h accent" font-size="23">Result (same for A and B)</text>
+  <text x="58" y="840" class="t dim" font-size="16">name</text>
+  <text x="240" y="840" class="t dim" font-size="16">total</text>
+  <text x="58" y="870" class="t" font-size="16">Nam</text>
+  <text x="240" y="870" class="m" font-size="16">300</text>
+  <text x="58" y="892" class="t" font-size="16">Khoa</text>
+  <text x="240" y="892" class="m" font-size="16">290</text>
+  <text x="58" y="914" class="t" font-size="16">Viet</text>
+  <text x="240" y="914" class="m" font-size="16">195</text>
+  <text x="58" y="936" class="t" font-size="16">Thu</text>
+  <text x="240" y="936" class="m" font-size="16">100</text>
+  <text x="300" y="870" class="t dim" font-size="18">total 885</text>
+  <text x="300" y="896" class="t dim" font-size="18">= sum of all 10 orders ✓</text>
+  <g filter="url(#rough)"><rect x="540" y="778" width="1020" height="176" rx="10" class="box" /></g>
+  <text x="558" y="810" class="t h accent" font-size="23">A vs B</text>
+  <text x="558" y="840" class="t dim" font-size="16"></text>
+  <text x="760" y="840" class="t dim" font-size="16">A · DS_BCAST_INNER</text>
+  <text x="1160" y="840" class="t dim" font-size="16">B · DS_DIST_BOTH</text>
+  <text x="558" y="870" class="t dim" font-size="16">moves</text>
+  <text x="760" y="870" class="t" font-size="16">the whole inner table to every node</text>
+  <text x="1160" y="870" class="t" font-size="16">both tables, by hash of the join key</text>
+  <text x="558" y="892" class="t dim" font-size="16">rows moved here</text>
+  <text x="760" y="892" class="t" font-size="16">4 customers</text>
+  <text x="1160" y="892" class="t" font-size="16">4 customers + 6 orders</text>
+  <text x="558" y="914" class="t dim" font-size="16">picked when</text>
+  <text x="760" y="914" class="t" font-size="16">the inner table is small</text>
+  <text x="1160" y="914" class="t" font-size="16">both tables are large</text>
+  <text x="558" y="936" class="t dim" font-size="16">avoid it with</text>
+  <text x="760" y="936" class="t ok" font-size="16">ALL on customers, or KEY on both</text>
+  <text x="1160" y="936" class="t ok" font-size="16">DISTKEY(customer_id) on both</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift distribution styles · 2/4 EVEN · query trace</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>

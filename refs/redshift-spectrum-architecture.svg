@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Redshift data lake queries 1/4: architecture</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Patrick+Hand&amp;display=swap');
+      text { white-space: pre; }
+      .t { font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; fill: #e8e6e3; }
+      .h { font-weight: 700; }
+      .m { font-family: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; fill: #e8e6e3; }
+      .dim { fill: #9a9aa8; }
+      .ghost { fill: #7a7a88; text-decoration: line-through; }
+      .box { fill: #23232b; stroke: #8a8a99; stroke-width: 2; }
+      .sec { fill: none; stroke: #5a5a68; stroke-width: 2; }
+      .card { fill: #1b1b22; stroke: #c9c9d6; stroke-width: 2; }
+      .cell { fill: #2a2a33; stroke: #8a8a99; stroke-width: 1.8; }
+      .empty { fill: none; stroke: #6b6b78; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .badp { fill: #241619; stroke: #f87171; stroke-width: 2.5; }
+      .goodp { fill: #13241b; stroke: #4ade80; stroke-width: 2.5; }
+      .hl { fill: #12352f; stroke: #2dd4bf; stroke-width: 2; }
+      .info { fill: #1f2a3a; stroke: #38bdf8; stroke-width: 2; }
+      .ok { fill: #4ade80; } .bad { fill: #f87171; } .accent { fill: #38bdf8; } .warn { fill: #fde047; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0"/>
+    </filter>
+    <marker id="arr-38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+    <marker id="arr-c9c9d6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c9c9d6"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#16161c"/>
+  <text x="40" y="52" class="t h" font-size="40">Data lake queries 1/4 · architecture</text>
+  <text x="1560" y="52" class="t dim" font-size="22" text-anchor="end">hot data in Redshift, history in S3, one query</text>
+  <g filter="url(#rough)"><rect x="40" y="74" width="1520" height="50" rx="10" class="box" /></g>
+  <text x="58" y="104" class="m" font-size="15">SELECT p.category, SUM(l.amount) FROM lake.order_lines l JOIN products p ON p.product_id = l.product_id WHERE l.order_month = '2026-11' GROUP BY 1;</text>
+  <g filter="url(#rough)"><rect x="40" y="146" width="430" height="236" rx="10" class="box" /></g>
+  <text x="58" y="178" class="t h accent" font-size="23">① S3 data lake (cold history)</text>
+  <text x="58" y="212" class="m" font-size="15">s3://retail-lake/order_lines/</text>
+  <text x="76" y="236" class="m" font-size="15">order_month=2021-12/  ...</text>
+  <text x="76" y="260" class="m" font-size="15">order_month=2026-11/</text>
+  <rect x="76" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="92.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="116" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="132.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="156" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="172.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="196" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="212.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="236" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="252.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="276" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="292.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="316" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="332.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <rect x="356" y="274" width="32" height="22" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="372.0" y="290" class="m" font-size="12" text-anchor="middle" fill="#fbbf24">pq</text>
+  <text x="58" y="332" class="t" font-size="18">Parquet · 60 monthly partitions · 5 TB</text>
+  <text x="58" y="358" class="t dim" font-size="16">Athena, EMR, Glue can read the same files</text>
+  <g filter="url(#rough)"><rect x="40" y="396" width="430" height="122" rx="10" class="box" /></g>
+  <text x="58" y="428" class="t h accent" font-size="23">② AWS Glue Data Catalog</text>
+  <text x="58" y="462" class="t" font-size="18">external schema lake → table definitions</text>
+  <text x="58" y="488" class="t" font-size="18">and partitions (or Lake Formation)</text>
+  <g filter="url(#rough)"><rect x="40" y="532" width="430" height="170" rx="10" class="box" /></g>
+  <text x="58" y="564" class="t h accent" font-size="23">③ Redshift local tables (hot)</text>
+  <text x="58" y="600" class="m" font-size="16">customers</text>
+  <text x="260" y="600" class="t dim" font-size="17">small dimension</text>
+  <text x="58" y="630" class="m" font-size="16">products</text>
+  <text x="260" y="630" class="t dim" font-size="17">small dimension</text>
+  <text x="58" y="660" class="m" font-size="16">orders_current</text>
+  <text x="260" y="660" class="t dim" font-size="17">this month</text>
+  <text x="58" y="688" class="t dim" font-size="16">stored in managed storage (RMS)</text>
+  <line x1="494" y1="264" x2="494" y2="617" stroke="#c9c9d6" stroke-width="3"/>
+  <line x1="470" y1="264" x2="494" y2="264" stroke="#c9c9d6" stroke-width="3"/>
+  <line x1="470" y1="457" x2="494" y2="457" stroke="#c9c9d6" stroke-width="3"/>
+  <line x1="470" y1="617" x2="494" y2="617" stroke="#c9c9d6" stroke-width="3"/>
+  <path d="M 494 234 L 554 234" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="560" y="146" width="1000" height="176" rx="12" class="box" /></g>
+  <g filter="url(#rough)"><rect x="576" y="164" width="270" height="140" rx="10" class="card" /></g>
+  <text x="594" y="204" class="t h" font-size="22">RA3 provisioned</text>
+  <text x="594" y="234" class="m" font-size="15">2 × ra3.large</text>
+  <rect x="594" y="252" width="60" height="10" rx="3" fill="#fb923c" fill-opacity="0.8"/>
+  <path d="M 852 234 L 890 234" fill="none" stroke="#c9c9d6" stroke-width="2.5" marker-end="url(#arr-c9c9d6)"/>
+  <text x="900" y="186" class="t dim" font-size="16">where the S3 scan runs</text>
+  <text x="900" y="218" class="t" font-size="19">Spectrum fleet, outside the cluster</text>
+  <text x="900" y="246" class="t dim" font-size="17">scales out on its own</text>
+  <line x1="1272" y1="166" x2="1272" y2="302" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="1290" y="186" class="t dim" font-size="16">lake scan billing</text>
+  <text x="1290" y="218" class="t h bad" font-size="19">USD 5.00 per TB scanned</text>
+  <text x="1290" y="246" class="t" font-size="18">plus node-hours</text>
+  <path d="M 494 424 L 554 424" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="560" y="336" width="1000" height="176" rx="12" class="box" /></g>
+  <g filter="url(#rough)"><rect x="576" y="354" width="270" height="140" rx="10" class="card" /></g>
+  <text x="594" y="394" class="t h" font-size="22">RG provisioned</text>
+  <text x="594" y="424" class="m" font-size="15">2 × rg.large</text>
+  <rect x="594" y="442" width="60" height="10" rx="3" fill="#a78bfa" fill-opacity="0.8"/>
+  <path d="M 852 424 L 890 424" fill="none" stroke="#c9c9d6" stroke-width="2.5" marker-end="url(#arr-c9c9d6)"/>
+  <text x="900" y="376" class="t dim" font-size="16">where the S3 scan runs</text>
+  <text x="900" y="408" class="t" font-size="19">integrated engine on the cluster nodes</text>
+  <text x="900" y="436" class="t dim" font-size="17">speed depends on node size and count</text>
+  <line x1="1272" y1="356" x2="1272" y2="492" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="1290" y="376" class="t dim" font-size="16">lake scan billing</text>
+  <text x="1290" y="408" class="t h ok" font-size="19">no scan charge</text>
+  <text x="1290" y="436" class="t" font-size="18">node-hours only</text>
+  <path d="M 494 614 L 554 614" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr-38bdf8)"/>
+  <g filter="url(#rough)"><rect x="560" y="526" width="1000" height="176" rx="12" class="box" /></g>
+  <g filter="url(#rough)"><rect x="576" y="544" width="270" height="140" rx="10" class="card" /></g>
+  <text x="594" y="584" class="t h" font-size="22">Serverless</text>
+  <text x="594" y="614" class="m" font-size="15">workgroup, 8 RPU base</text>
+  <rect x="594" y="632" width="60" height="10" rx="3" fill="#2dd4bf" fill-opacity="0.8"/>
+  <path d="M 852 614 L 890 614" fill="none" stroke="#c9c9d6" stroke-width="2.5" marker-end="url(#arr-c9c9d6)"/>
+  <text x="900" y="566" class="t dim" font-size="16">where the S3 scan runs</text>
+  <text x="900" y="598" class="t" font-size="19">integrated engine on its RPUs</text>
+  <text x="900" y="626" class="t dim" font-size="17">RPUs scale up to MaxRPU</text>
+  <line x1="1272" y1="546" x2="1272" y2="682" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="1290" y="566" class="t dim" font-size="16">lake scan billing</text>
+  <text x="1290" y="598" class="t h ok" font-size="19">no scan charge</text>
+  <text x="1290" y="626" class="t" font-size="18">RPU-hours only</text>
+  <text x="900" y="286" class="t dim" font-size="16">pushes filters and GROUP BY to the fleet</text>
+  <text x="900" y="476" class="t warn" font-size="16">! can be slower than RA3 + Spectrum</text>
+  <text x="900" y="666" class="t dim" font-size="16">billed per second, 60 s minimum</text>
+  <g filter="url(#rough)"><rect x="40" y="722" width="750" height="232" rx="10" class="box" /></g>
+  <text x="58" y="754" class="t h accent" font-size="23">Use cases (guidance)</text>
+  <text x="58" y="784" class="t" font-size="18"><tspan class="ok">✓</tspan> Keep years of history in S3, load only recent months</text>
+  <text x="58" y="816" class="t" font-size="18"><tspan class="ok">✓</tspan> Join large lake facts with small local dimensions</text>
+  <text x="58" y="848" class="t" font-size="18"><tspan class="ok">✓</tspan> Many clusters query the same S3 files, no copies</text>
+  <text x="58" y="880" class="t" font-size="18"><tspan class="ok">✓</tspan> Explore new data with SQL before deciding to load it</text>
+  <text x="58" y="912" class="t" font-size="18"><tspan class="ok">✓</tspan> Speed up repeated lake queries with a materialized view</text>
+  <g filter="url(#rough)"><rect x="810" y="722" width="750" height="232" rx="10" class="box" /></g>
+  <text x="828" y="754" class="t h accent" font-size="23">Key points</text>
+  <text x="828" y="784" class="t" font-size="18"><tspan class="accent">→</tspan> RA3 + Spectrum: the bucket must be in the same Region</text>
+  <text x="828" y="816" class="t" font-size="18"><tspan class="accent">→</tspan> RG and Serverless: other Regions work, plus transfer fees</text>
+  <text x="828" y="848" class="t" font-size="18"><tspan class="bad">✗</tspan> No UPDATE or DELETE on external tables (INSERT works)</text>
+  <text x="828" y="880" class="t" font-size="18"><tspan class="warn">!</tspan> Grants are per external schema, unless you use Lake Formation</text>
+  <text x="828" y="912" class="t" font-size="18"><tspan class="warn">!</tspan> Enhanced VPC routing: add S3 and Glue VPC endpoints</text>
+  <line x1="40" y1="968" x2="1560" y2="968" stroke="#3a3a46" stroke-width="1.5"/>
+  <text x="40" y="990" class="t dim" font-size="19">Amazon Redshift data lake queries · 1/4 architecture</text>
+  <text x="1560" y="990" class="t accent" font-size="22" text-anchor="end">https://viet.vn</text>
+</svg>
